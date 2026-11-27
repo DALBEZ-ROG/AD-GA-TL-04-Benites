@@ -1,0 +1,52 @@
+\section{Diagrama de componentes (C4 nivel 3)}
+\label{sec:diseno}
+
+\subsection{De dónde partimos}
+
+El equipo BBM eligió para el PFC el sistema de gestión de pre-sustentaciones. La entrega E1 la hizo el equipo BCCP (Benites, Castro, Cedeño y Pozo) en el repositorio \url{https://github.com/reyshadow0/isr701-pfc}. Este repositorio es una copia de aquel, con todo su historial, así que los commits de E1 siguen a nombre de quienes los hicieron. De E1 tomamos los requisitos (HU-01 a HU-12 y RNF-01 a RNF-06), el diagrama de contexto, el de contenedores, el ADR-001 y el ADR-002. Lo nuevo de esta entrega es abrir cada contenedor y mostrar sus piezas internas.
+
+El diagrama de la figura~\ref{fig:c4-n3} está en \texttt{docs/diagramas/c4-nivel3-componentes.drawio}, junto con su exportación en PDF y en PNG. Mantiene los cinco servicios del nivel~2 y la regla de E1: cada servicio tiene su propia base de datos y ningún servicio lee la base de otro.
+
+\begin{landscape}
+\begin{figure}[p]
+  \centering
+  \includegraphics[width=\linewidth]{c4-nivel3-componentes.pdf}
+  \caption{C4 nivel 3: componentes de cada microservicio, del API Gateway y de la cola de mensajes. Las líneas continuas son llamadas síncronas, las punteadas son asíncronas y las grises cortas son llamadas dentro del mismo proceso.}
+  \label{fig:c4-n3}
+\end{figure}
+\end{landscape}
+
+\subsection{Cómo está armado cada servicio}
+
+Los cinco servicios siguen el mismo patrón, para que cualquiera del equipo pueda leer el código de otro:
+
+\begin{itemize}
+  \item un \textbf{controlador REST} recibe lo que le manda el API Gateway;
+  \item un \textbf{servicio} tiene las reglas del negocio, y es la única pieza que decide;
+  \item un \textbf{repositorio} es lo único que toca la base de datos del servicio;
+  \item un \textbf{adaptador de eventos} publica y consume mensajes en RabbitMQ, en los servicios que lo necesitan.
+\end{itemize}
+
+Además de eso, cada servicio tiene lo que solo él necesita. Usuarios tiene un emisor de JWT que firma los tokens con su clave privada. Solicitudes y documentos tiene un servidor gRPC y un cliente de almacenamiento que guarda los PDF en MinIO. Evaluación y actas tiene el cliente gRPC, con un plazo de 5~segundos, y un generador de actas. Notificaciones tiene el enviador de correo y el canal en vivo por WebSocket.
+
+\subsection{El API Gateway}
+
+El gateway es la única puerta de entrada de la aplicación web, como en E1. Spring Cloud Gateway está pensado para enrutar las peticiones y cubrir lo que comparten todos los servicios, como la seguridad \cite{scg_overview}. En el nivel~3 tiene tres componentes, uno por cada función que pide el diseño:
+
+\begin{itemize}
+  \item \textbf{Autenticación.} El filtro revisa la firma y la fecha del JWT de cada petición. La clave pública la pide a Usuarios y la guarda en caché, así que no llama a Usuarios en cada petición. Sin un JWT válido, responde 401.
+  \item \textbf{Limitación de solicitudes.} Usa el filtro \texttt{RequestRateLimiter}, que cuenta las fichas de cada usuario en Redis con el algoritmo de cubeta de fichas y responde 429 cuando alguien se pasa del límite \cite{scg_ratelimiter}. La llave es el usuario del JWT. Esto responde al riesgo R05 de E1, la saturación de la API, y cuida la meta de 30 usuarios a la vez sin errores por saturación (RNF-05).
+  \item \textbf{Enrutamiento.} La tabla de rutas envía cada petición al servicio dueño según el comienzo de la ruta: \texttt{/api/usuarios}, \texttt{/api/cronograma}, \texttt{/api/solicitudes}, \texttt{/api/evaluaciones} o \texttt{/api/avisos}.
+\end{itemize}
+
+Redis es la base propia del gateway. Ningún servicio la usa. La decisión de agregarlo está en el ADR-003.
+
+\subsection{Qué cambió respecto al nivel 2}
+
+Al abrir los contenedores aparecieron tres piezas que el nivel~2 no mostraba:
+
+\begin{itemize}
+  \item el limitador de solicitudes con Redis en el gateway (ADR-003);
+  \item una tabla de salida (\emph{outbox}) en los servicios que publican eventos, para que el cambio en la base y el evento no se separen (ADR-004);
+  \item una cola de mensajes fallidos en RabbitMQ, para que un evento que falla tres veces no se pierda ni bloquee la cola.
+\end{itemize}

@@ -7,7 +7,43 @@ Este repositorio se usa en las cuatro entregas del PFC: E1 (definición, requisi
 E2 (microservicios, API y contenedores), E3 (base de datos distribuida y procesamiento) y E4 (sistema final
 y defensa).
 
-## Integrantes y roles (equipo BCCP)
+## Equipo BBM (desde FORM-TL-02)
+
+Desde la semana 5 el PFC lo continúa el equipo BBM, con el proyecto que Dariem Benites trabajó en E1.
+Este repositorio es una copia de [reyshadow0/isr701-pfc](https://github.com/reyshadow0/isr701-pfc) con todo
+su historial, así que los commits de E1 siguen a nombre de sus autores.
+
+| Integrante | GitHub |
+|---|---|
+| Benites Pérez Dariem Alberto | [@DALBEZ-ROG](https://github.com/DALBEZ-ROG) |
+| Bueno Troya Erwin Daniel | [@Troyano2004](https://github.com/Troyano2004) |
+| Mendoza Villarroel Elian Jossue | [@Elianmen123](https://github.com/Elianmen123) |
+
+### FORM-TL-02: diseño de la arquitectura de microservicios
+
+| Archivo | Contenido |
+|---|---|
+| [`docs/diagramas/c4-nivel3-componentes.drawio`](docs/diagramas/c4-nivel3-componentes.drawio) | Diagrama C4 nivel 3 editable |
+| [`docs/diagramas/c4-nivel3-componentes.pdf`](docs/diagramas/c4-nivel3-componentes.pdf) y [`.png`](docs/diagramas/c4-nivel3-componentes.png) | Su exportación |
+| [`docs/form-tl-02/main.pdf`](docs/form-tl-02/main.pdf) | Documento con la tabla de servicios, los canales y la retroalimentación |
+| [`docs/adr/`](docs/adr/) | ADR-003 (limitación de solicitudes) y ADR-004 (tabla de salida de eventos) |
+| [`evidencias/fotos/`](evidencias/fotos/) | Foto del bosquejo a mano del nivel 3 |
+
+Para compilarlo, dentro de `docs/form-tl-02/`:
+
+```bash
+cd docs/form-tl-02
+pdflatex main.tex
+biber main
+pdflatex main.tex
+pdflatex main.tex
+```
+
+Usa los mismos paquetes del documento de E1 (ver [Dependencias](#dependencias)), más `pdflscape`,
+`xltabular` y `xurl`. La carátula del SGA está en `docs/form-tl-02/caratula/` y se compila con una sola
+pasada de `pdflatex caratula.tex`.
+
+## Integrantes y roles en E1 (equipo BCCP)
 
 | Integrante | Rol | GitHub |
 |---|---|---|
