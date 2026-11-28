@@ -1,0 +1,24 @@
+\section{Retroalimentación de la revisión de diseño}
+\label{sec:retro}
+
+La guía pide presentar el diagrama al docente en una revisión de diez minutos y anotar sus observaciones. Hasta el cierre de esta tarea (29 de noviembre de 2026) la revisión no se hizo en clase, porque las sesiones siguieron con las exposiciones. Por eso no hay observaciones del docente en la tabla~\ref{tab:retro}: preferimos dejarlo dicho a inventar comentarios que nadie hizo.
+
+La única fila es un cambio que salió de la revisión interna del equipo. El borrador del ADR-003 dejaba abierto qué hace el gateway si Redis se cae. Elian Mendoza lo cerró al revisar su parte (commit \texttt{8c82eef}).
+
+\begin{table}[htbp]
+  \centering
+  \caption{Observaciones recibidas y cambios hechos}
+  \label{tab:retro}
+  \small
+  \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.6cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{2.6cm}@{}}
+    \toprule
+    \textbf{Origen} & \textbf{Observación} & \textbf{Cambio realizado} & \textbf{Razón si no se aplicó} \\
+    \midrule
+    Docente & No hubo: la revisión de diseño no se hizo antes del cierre. & Ninguno. & No hubo observación que aplicar. \\
+    \addlinespace
+    Equipo (Elian Mendoza) & El ADR-003 no decía qué pasa con las peticiones si Redis no responde. & Se dejó escrito que el gateway las deja pasar sin límite, que es lo que hace \texttt{RedisRateLimiter} por defecto, y que mientras Redis esté caído no hay protección contra el riesgo R05. & -- \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Si el docente hace la revisión más adelante, anotaremos cada observación con su fecha en esta tabla. Cada cambio que pida en la arquitectura tendrá su propio ADR en \texttt{docs/adr/}, empezando por el ADR-005.
