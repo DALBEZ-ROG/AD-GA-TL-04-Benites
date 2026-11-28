@@ -1,0 +1,43 @@
+\section{Tabla de servicios}
+\label{sec:servicios}
+
+La tabla~\ref{tab:servicios} dice qué hace cada microservicio, qué datos son suyos, qué expone y qué historias de usuario atiende. La columna \emph{Responsabilidad} es el único motivo que tiene cada servicio para cambiar.
+
+\begingroup
+\footnotesize
+\begin{xltabular}{\textwidth}{@{}>{\raggedright\arraybackslash}p{1.9cm} >{\raggedright\arraybackslash}p{2.4cm} >{\raggedright\arraybackslash}p{2.6cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{1.4cm}@{}}
+\caption{Microservicios, datos, puntos de acceso e historias de usuario.}
+\label{tab:servicios} \\
+\toprule
+\textbf{Servicio} & \textbf{Responsabilidad} & \textbf{Datos que le pertenecen} & \textbf{Endpoints y eventos principales} & \textbf{HU} \\
+\midrule
+\endfirsthead
+\multicolumn{5}{@{}l}{\emph{Tabla~\ref{tab:servicios} (continuación)}} \\
+\toprule
+\textbf{Servicio} & \textbf{Responsabilidad} & \textbf{Datos que le pertenecen} & \textbf{Endpoints y eventos principales} & \textbf{HU} \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+Usuarios & Quién es cada persona y qué rol tiene & Cuentas, contraseñas cifradas con BCrypt, roles & \texttt{POST /\allowbreak{}api/\allowbreak{}usuarios/\allowbreak{}login} (entrega el JWT) \newline \texttt{GET /\allowbreak{}api/\allowbreak{}usuarios/\allowbreak{}jwks} (clave pública para el gateway) \newline \texttt{POST /\allowbreak{}api/\allowbreak{}usuarios}, \texttt{PUT /\allowbreak{}api/\allowbreak{}usuarios/\allowbreak{}\{id\}/\allowbreak{}roles} & HU-01, RNF-06 \\
+\addlinespace
+Cronograma & Cuándo, dónde y con quién es cada predefensa & Predefensas (fecha y sala), tutor y tribunal de cada expediente, historial de cambios & \texttt{POST /\allowbreak{}api/\allowbreak{}cronograma/\allowbreak{}predefensas} \newline \texttt{PUT /\allowbreak{}api/\allowbreak{}cronograma/\allowbreak{}predefensas/\allowbreak{}\{id\}/\allowbreak{}tribunal} \newline \texttt{GET /\allowbreak{}api/\allowbreak{}cronograma/\allowbreak{}predefensas?periodo=} \newline Publica \texttt{FechaAsignada}. Consume \texttt{EstadoCambiado} & HU-06 \\
+\addlinespace
+Solicitudes y documentos & El expediente del estudiante y sus documentos & Solicitudes y estados, versiones de los informes, reporte y porcentaje de URKUND, copia del tribunal asignado; los PDF en MinIO & \texttt{POST /\allowbreak{}api/\allowbreak{}solicitudes} \newline \texttt{POST /\allowbreak{}api/\allowbreak{}solicitudes/\allowbreak{}\{id\}/\allowbreak{}informes} (PDF de hasta 20 MB) \newline \texttt{POST /\allowbreak{}api/\allowbreak{}solicitudes/\allowbreak{}\{id\}/\allowbreak{}urkund} \newline \texttt{GET /\allowbreak{}api/\allowbreak{}solicitudes?periodo=\&estado=} \newline \texttt{GET /\allowbreak{}api/\allowbreak{}solicitudes/\allowbreak{}asignadas} \newline \texttt{GET /\allowbreak{}api/\allowbreak{}solicitudes/\allowbreak{}reportes?periodo=} \newline gRPC \texttt{ConsultarSolicitud} \newline Publica \texttt{EstadoCambiado}. Consume \texttt{FechaAsignada} & HU-01, HU-02, HU-03, HU-04, HU-05, HU-07, HU-10, HU-12 \\
+\addlinespace
+Evaluación y actas & Las notas de la predefensa y el acta & Calificaciones por criterio, observaciones, nota final (40~\% tribunal y 60~\% docente), actas y firmas, copia del tribunal asignado & \texttt{POST /\allowbreak{}api/\allowbreak{}evaluaciones} \newline \texttt{PUT /\allowbreak{}api/\allowbreak{}evaluaciones/\allowbreak{}\{id\}} \newline \texttt{POST /\allowbreak{}api/\allowbreak{}evaluaciones/\allowbreak{}actas} \newline \texttt{POST /\allowbreak{}api/\allowbreak{}evaluaciones/\allowbreak{}actas/\allowbreak{}\{id\}/\allowbreak{}firma} \newline Publica \texttt{ActaFirmada}. Consume \texttt{FechaAsignada} & HU-08, HU-09 \\
+\addlinespace
+Notifica-ciones & Avisar a cada persona de lo que cambió & Avisos enviados y por enviar, intentos de envío & \texttt{GET /\allowbreak{}api/\allowbreak{}avisos} \newline \texttt{PUT /\allowbreak{}api/\allowbreak{}avisos/\allowbreak{}\{id\}/\allowbreak{}leido} \newline WebSocket \texttt{/\allowbreak{}ws} con STOMP \newline Consume \texttt{FechaAsignada}, \texttt{EstadoCambiado} y \texttt{ActaFirmada} & HU-11 \\
+\end{xltabular}
+\endgroup
+
+\subsection{Revisión de la tabla}
+
+Las doce historias de usuario de E1 tienen un servicio, y los cinco servicios atienden al menos una. Hay dos casos que conviene explicar:
+
+\begin{itemize}
+  \item \textbf{Usuarios} no tiene una historia propia, porque ninguna habla de crear cuentas. Atiende el criterio de HU-01 que rechaza una solicitud sin estudiante autenticado, y es la base de RNF-06: el rol que viaja en el JWT es lo que impide que un estudiante vea un expediente ajeno o que un tribunal vea el de otro.
+  \item \textbf{Solicitudes y documentos} atiende ocho historias. No lo dividimos porque todas giran alrededor del mismo dato, el expediente del estudiante. Si separáramos los informes de las solicitudes, cada entrega de un PDF tendría que coordinar dos servicios para cambiar el estado.
+\end{itemize}
+
+Las notas y el acta quedan juntas en Evaluación y actas, por la misma razón de E1 (ADR-001): así nunca sale un acta con una nota que el servicio no tiene registrada.
