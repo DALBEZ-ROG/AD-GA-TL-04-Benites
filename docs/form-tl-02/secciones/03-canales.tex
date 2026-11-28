@@ -1,0 +1,69 @@
+\section{Canales de comunicación y mecanismos}
+\label{sec:canales}
+
+Usamos el mismo criterio de E1. Un canal es síncrono cuando la respuesta decide el siguiente paso o hay una persona esperando en la pantalla, y es asíncrono cuando el que envía puede seguir sin esperar. La tabla~\ref{tab:canales} recorre cada canal de la figura~\ref{fig:c4-n3}.
+
+\begingroup
+\footnotesize
+\begin{xltabular}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.3cm} >{\raggedright\arraybackslash}p{1.5cm} >{\raggedright\arraybackslash}p{1.7cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{1.3cm}@{}}
+\caption{Tipo, mecanismo y justificación de cada canal.}
+\label{tab:canales} \\
+\toprule
+\textbf{Canal} & \textbf{Tipo} & \textbf{Mecanismo} & \textbf{Por qué} & \textbf{RNF} \\
+\midrule
+\endfirsthead
+\multicolumn{5}{@{}l}{\emph{Tabla~\ref{tab:canales} (continuación)}} \\
+\toprule
+\textbf{Canal} & \textbf{Tipo} & \textbf{Mecanismo} & \textbf{Por qué} & \textbf{RNF} \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+Aplicación web $\rightarrow$ API Gateway & Síncrono & REST con JSON sobre HTTPS & El navegador habla HTTP y la persona espera la respuesta en la pantalla, en computadora o en celular. & RNF-03 \\
+\addlinespace
+API Gateway $\rightarrow$ cada servicio & Síncrono & REST & El gateway reenvía la misma petición sin cambiar el formato, después de revisar el JWT y el límite de solicitudes. & RNF-05, RNF-06 \\
+\addlinespace
+Limitador $\rightarrow$ Redis & Síncrono & Protocolo de Redis & La decisión de dejar pasar o no una petición depende del contador. Un contador en memoria no serviría si después hay dos instancias del gateway. & RNF-05 \\
+\addlinespace
+Filtro de autenticación $\rightarrow$ Usuarios & Síncrono & REST, con caché & Sin la clave pública no se puede revisar el JWT. Se pide una vez y se guarda, así que una caída corta de Usuarios no deja a nadie afuera. & RNF-06 \\
+\addlinespace
+Evaluación $\rightarrow$ Solicitudes & Síncrono & gRPC & El porcentaje de URKUND decide si se abre la rúbrica y tiene que ser exacto. Lo explicamos abajo. & RNF-02 \\
+\addlinespace
+Repositorio $\rightarrow$ su base & Síncrono & JDBC & El servicio necesita el dato para responder. Cada base es solo de su servicio. & RNF-04 \\
+\addlinespace
+Cliente de almacenamiento $\rightarrow$ MinIO & Síncrono & API de S3 & La entrega se confirma solo cuando el PDF quedó guardado. & RNF-01 \\
+\addlinespace
+Adaptadores $\rightarrow$ RabbitMQ y RabbitMQ $\rightarrow$ adaptadores (\texttt{FechaAsignada}, \texttt{EstadoCambiado}, \texttt{ActaFirmada}) & Asíncrono & RabbitMQ (AMQP) & El que publica no espera a los demás. Si un consumidor está caído, el mensaje lo espera en su cola. & RNF-02 \\
+\addlinespace
+Canal en vivo $\rightarrow$ aplicación web & Asíncrono & WebSocket con STOMP & El servidor empuja el aviso y la pantalla no tiene que preguntar a cada rato. & RNF-03 \\
+\addlinespace
+Enviador de correo $\rightarrow$ servicio de correo & Asíncrono & SMTP & El correo es el canal que ya usan. Si el envío falla, el aviso queda guardado y se vuelve a intentar. & RNF-02 \\
+\end{xltabular}
+\endgroup
+
+\subsection{Por qué gRPC entre Evaluación y Solicitudes}
+
+Esta es la única llamada directa entre dos servicios. En PE-U1 medimos sockets TCP contra gRPC en la misma máquina, con mensajes de 100 bytes. La mediana de ida y vuelta fue de 0,045~ms con sockets y de 0,291~ms con gRPC \cite{peu1_bbm,adr002}. gRPC fue más lento, pero la diferencia es de unos 0,25~ms en una sola consulta, antes de abrir la rúbrica, con un máximo de 30 usuarios a la vez (RNF-05). Nadie la va a notar.
+
+Lo que sí pesa es que el contrato está escrito en \texttt{solicitudes.proto} y lo comparten los dos servicios. Si un campo cambia, el error aparece al compilar y no en plena predefensa. Además, gRPC permite fijar un plazo: si Solicitudes no responde en 5~segundos, Evaluación recibe un error y no abre la rúbrica con un dato que no pudo confirmar.
+
+\subsection{Por qué RabbitMQ y no Kafka}
+
+Kafka sirve cuando hay muchos eventos por segundo y hace falta volver a leerlos desde el principio. Aquí no pasa ninguna de las dos cosas. Por período hay de 10 a 12 estudiantes (RNF-01), así que los eventos de todo un período caben en unos cientos. Lo que necesitamos es que cada mensaje llegue a su consumidor y no se pierda:
+
+\begin{itemize}
+  \item el consumidor confirma cada mensaje, y si se cae antes de confirmarlo, RabbitMQ lo vuelve a entregar \cite{rabbitmq_confirms};
+  \item un mensaje que el consumidor rechaza va a la cola de mensajes fallidos en vez de perderse \cite{rabbitmq_dlx}.
+\end{itemize}
+
+Montar Kafka para unos cientos de eventos sería agregar piezas que no se usan. Blinowski et~al. también advierten que los sistemas sin miles de usuarios no ganan lo mismo que las grandes empresas con estas tecnologías \cite{blinowski2022}.
+
+\subsection{Cómo se mantiene la consistencia entre las bases}
+
+Como cada servicio tiene su base, no hay una transacción que abarque dos servicios. Bação y Guerreiro revisan la literatura sobre microservicios con eventos y encuentran que la consistencia de datos y de procesos es uno de sus problemas principales \cite{bacao2026}. Nosotros lo cubrimos así:
+
+\begin{itemize}
+  \item \textbf{Tabla de salida.} Cuando Solicitudes cambia un estado, guarda en la misma transacción el cambio y el evento \texttt{EstadoCambiado} en una tabla de salida. Otro proceso lee esa tabla y publica en RabbitMQ \cite{richardson_outbox}. Así no puede quedar el estado cambiado sin evento, ni un evento de algo que no se guardó (ADR-004).
+  \item \textbf{Consumidores que aguantan repetidos.} RabbitMQ puede entregar dos veces el mismo mensaje. Cada consumidor guarda el identificador de los eventos que ya procesó y descarta los repetidos.
+  \item \textbf{Copias que pueden atrasarse.} Las copias del tribunal en Solicitudes y en Evaluación llegan por \texttt{FechaAsignada} y pueden tardar unos segundos. Para lo que no puede atrasarse, como el porcentaje de URKUND, se pregunta al dueño por gRPC, como dice la sección~9 de E1.
+\end{itemize}
