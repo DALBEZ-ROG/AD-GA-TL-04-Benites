@@ -20,7 +20,172 @@ security:
 tags:
   - name: Solicitudes
     description: Solicitud de pre-sustentación y su estado
-paths: {}
+paths:
+  /api/v1/solicitudes:
+    post:
+      tags: [Solicitudes]
+      summary: Registrar una solicitud de pre-sustentación
+      description: |
+        El estudiante autenticado registra su solicitud (HU-01). El servicio toma el estudiante del JWT,
+        le asigna un identificador y la deja en estado ENVIADA.
+      operationId: registrarSolicitud
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NuevaSolicitud'
+            example:
+              periodo: SPA-2026-2027
+              titulo: Aplicación móvil para el control de asistencia con reconocimiento facial
+              tutorCorreo: candrade@uteq.edu.ec
+      responses:
+        '201':
+          description: Solicitud registrada
+          headers:
+            Location:
+              description: Ruta de la solicitud creada
+              schema:
+                type: string
+                example: /api/v1/solicitudes/SOL-2026-014
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Solicitud'
+              example:
+                id: SOL-2026-014
+                periodo: SPA-2026-2027
+                titulo: Aplicación móvil para el control de asistencia con reconocimiento facial
+                estudiante:
+                  nombre: Ana Lucía Vera Mora
+                  correo: avera@uteq.edu.ec
+                tutor:
+                  nombre: Carlos Andrade Ruiz
+                  correo: candrade@uteq.edu.ec
+                estado: ENVIADA
+                informeCargado: false
+                reporteUrkundCargado: false
+                porcentajeUrkund: null
+                fechaRegistro: '2026-12-02T09:30:00-05:00'
+                fechaActualizacion: '2026-12-02T09:30:00-05:00'
+        '400':
+          $ref: '#/components/responses/SolicitudInvalida'
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '404':
+          description: El período o el tutor indicado no existe
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                codigo: TUTOR_NO_ENCONTRADO
+                mensaje: No existe un docente con el correo candrade@uteq.edu.ec
+                estado: 404
+                ruta: /api/v1/solicitudes
+                fecha: '2026-12-02T09:30:00-05:00'
+                detalles: []
+        '500':
+          $ref: '#/components/responses/ErrorInterno'
+    get:
+      tags: [Solicitudes]
+      summary: Listar solicitudes con paginación
+      description: |
+        El coordinador de titulación revisa las solicitudes del período y las filtra por estado (HU-05).
+        Un miembro del tribunal recibe solo los expedientes que tiene asignados (HU-07), y un estudiante,
+        solo las suyas (HU-04). El filtro por rol lo aplica el servicio con el rol del JWT.
+      operationId: listarSolicitudes
+      parameters:
+        - name: periodo
+          in: query
+          required: true
+          description: Período académico
+          schema:
+            type: string
+            example: SPA-2026-2027
+        - name: estado
+          in: query
+          required: false
+          description: Filtra por estado de la solicitud
+          schema:
+            $ref: '#/components/schemas/EstadoSolicitud'
+        - $ref: '#/components/parameters/Pagina'
+        - $ref: '#/components/parameters/Tamano'
+      responses:
+        '200':
+          description: Una página de solicitudes
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginaSolicitudes'
+              example:
+                contenido:
+                  - id: SOL-2026-014
+                    periodo: SPA-2026-2027
+                    titulo: Aplicación móvil para el control de asistencia con reconocimiento facial
+                    estudiante:
+                      nombre: Ana Lucía Vera Mora
+                      correo: avera@uteq.edu.ec
+                    tutor:
+                      nombre: Carlos Andrade Ruiz
+                      correo: candrade@uteq.edu.ec
+                    estado: EN_REVISION
+                    informeCargado: true
+                    reporteUrkundCargado: true
+                    porcentajeUrkund: 8.5
+                    fechaRegistro: '2026-12-02T09:30:00-05:00'
+                    fechaActualizacion: '2026-12-03T16:10:00-05:00'
+                  - id: SOL-2026-015
+                    periodo: SPA-2026-2027
+                    titulo: Sistema web para la gestión de inventario de laboratorios de la FCC
+                    estudiante:
+                      nombre: Luis Fernando Mora Cedeño
+                      correo: lmora@uteq.edu.ec
+                    tutor:
+                      nombre: María José Paredes León
+                      correo: mparedes@uteq.edu.ec
+                    estado: ENVIADA
+                    informeCargado: true
+                    reporteUrkundCargado: false
+                    porcentajeUrkund: null
+                    fechaRegistro: '2026-12-02T11:05:00-05:00'
+                    fechaActualizacion: '2026-12-02T11:20:00-05:00'
+                pagina: 1
+                tamano: 20
+                totalElementos: 2
+                totalPaginas: 1
+        '400':
+          description: Algún parámetro de la consulta no es válido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                codigo: PARAMETRO_INVALIDO
+                mensaje: El tamaño de página debe estar entre 1 y 100
+                estado: 400
+                ruta: /api/v1/solicitudes
+                fecha: '2026-12-02T10:00:00-05:00'
+                detalles:
+                  - campo: tamano
+                    problema: debe ser menor o igual que 100
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '404':
+          description: El período no existe
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                codigo: PERIODO_NO_ENCONTRADO
+                mensaje: No existe el período SPA-2030-2031
+                estado: 404
+                ruta: /api/v1/solicitudes
+                fecha: '2026-12-02T10:00:00-05:00'
+                detalles: []
+        '500':
+          $ref: '#/components/responses/ErrorInterno'
 components:
   securitySchemes:
     bearerAuth:
