@@ -1,0 +1,280 @@
+openapi: 3.0.3
+info:
+  title: API de Solicitudes y documentos
+  version: 1.0.0
+  description: |
+    Contrato del microservicio Solicitudes y documentos del Sistema de gestión de pre-sustentaciones
+    (PFC de Aplicaciones Distribuidas, UTEQ, equipo BBM).
+
+    Este servicio es dueño del expediente del estudiante: la solicitud de pre-sustentación y su estado,
+    las versiones del informe en PDF y el reporte de URKUND con su porcentaje. Las peticiones llegan
+    desde la aplicación web a través del API Gateway, que valida el JWT emitido por el servicio Usuarios.
+
+    Todas las rutas exigen un JWT en la cabecera `Authorization: Bearer <token>`. Todos los errores
+    usan el mismo esquema `Error`.
+servers:
+  - url: http://localhost:8080
+    description: API Gateway en el entorno local
+security:
+  - bearerAuth: []
+tags:
+  - name: Solicitudes
+    description: Solicitud de pre-sustentación y su estado
+paths: {}
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: JWT emitido por el servicio Usuarios al iniciar sesión. Lleva el correo y el rol del usuario.
+  parameters:
+    IdSolicitud:
+      name: id
+      in: path
+      required: true
+      description: Identificador de la solicitud
+      schema:
+        type: string
+        pattern: '^SOL-[0-9]{4}-[0-9]{3}$'
+        example: SOL-2026-014
+    Pagina:
+      name: pagina
+      in: query
+      required: false
+      description: Número de página, empieza en 1
+      schema:
+        type: integer
+        minimum: 1
+        default: 1
+        example: 1
+    Tamano:
+      name: tamano
+      in: query
+      required: false
+      description: Cantidad de elementos por página
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 20
+        example: 20
+  schemas:
+    EstadoSolicitud:
+      type: string
+      description: Estado del trámite de pre-sustentación
+      enum: [BORRADOR, ENVIADA, EN_REVISION, LISTA_PARA_PREDEFENSA, PROGRAMADA, CON_OBSERVACIONES, APROBADA]
+      example: ENVIADA
+    Persona:
+      type: object
+      required: [nombre, correo]
+      properties:
+        nombre:
+          type: string
+          example: Ana Lucía Vera Mora
+        correo:
+          type: string
+          format: email
+          example: avera@uteq.edu.ec
+    NuevaSolicitud:
+      type: object
+      required: [periodo, titulo, tutorCorreo]
+      properties:
+        periodo:
+          type: string
+          description: Período académico
+          example: SPA-2026-2027
+        titulo:
+          type: string
+          minLength: 10
+          maxLength: 250
+          description: Título del trabajo de titulación
+          example: Aplicación móvil para el control de asistencia con reconocimiento facial
+        tutorCorreo:
+          type: string
+          format: email
+          description: Correo institucional del director o tutor
+          example: candrade@uteq.edu.ec
+    Solicitud:
+      type: object
+      required: [id, periodo, titulo, estudiante, tutor, estado, informeCargado, reporteUrkundCargado, fechaRegistro, fechaActualizacion]
+      properties:
+        id:
+          type: string
+          example: SOL-2026-014
+        periodo:
+          type: string
+          example: SPA-2026-2027
+        titulo:
+          type: string
+          example: Aplicación móvil para el control de asistencia con reconocimiento facial
+        estudiante:
+          $ref: '#/components/schemas/Persona'
+        tutor:
+          $ref: '#/components/schemas/Persona'
+        estado:
+          $ref: '#/components/schemas/EstadoSolicitud'
+        informeCargado:
+          type: boolean
+          example: true
+        reporteUrkundCargado:
+          type: boolean
+          example: true
+        porcentajeUrkund:
+          type: number
+          format: double
+          minimum: 0
+          maximum: 100
+          nullable: true
+          description: Porcentaje de similitud; es null mientras no haya reporte
+          example: 8.5
+        fechaRegistro:
+          type: string
+          format: date-time
+          example: '2026-12-02T09:30:00-05:00'
+        fechaActualizacion:
+          type: string
+          format: date-time
+          example: '2026-12-03T16:10:00-05:00'
+    PaginaSolicitudes:
+      type: object
+      required: [contenido, pagina, tamano, totalElementos, totalPaginas]
+      properties:
+        contenido:
+          type: array
+          items:
+            $ref: '#/components/schemas/Solicitud'
+        pagina:
+          type: integer
+          example: 1
+        tamano:
+          type: integer
+          example: 20
+        totalElementos:
+          type: integer
+          example: 2
+        totalPaginas:
+          type: integer
+          example: 1
+    Error:
+      type: object
+      description: Formato único de error para todas las rutas
+      required: [codigo, mensaje, estado, ruta, fecha, detalles]
+      properties:
+        codigo:
+          type: string
+          description: Código del error, en mayúsculas, para que el cliente lo reconozca
+          example: SOLICITUD_NO_ENCONTRADA
+        mensaje:
+          type: string
+          description: Explicación para mostrar al usuario
+          example: No existe la solicitud SOL-2026-099
+        estado:
+          type: integer
+          description: El mismo código de estado HTTP de la respuesta
+          example: 404
+        ruta:
+          type: string
+          example: /api/v1/solicitudes/SOL-2026-099
+        fecha:
+          type: string
+          format: date-time
+          example: '2026-12-02T10:20:00-05:00'
+        detalles:
+          type: array
+          description: Un elemento por cada campo con problemas; vacío si el error no es de un campo
+          items:
+            type: object
+            required: [campo, problema]
+            properties:
+              campo:
+                type: string
+                example: titulo
+              problema:
+                type: string
+                example: debe tener al menos 10 caracteres
+  responses:
+    SolicitudInvalida:
+      description: Faltan datos o tienen un formato incorrecto
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            codigo: SOLICITUD_INVALIDA
+            mensaje: La solicitud tiene datos incompletos
+            estado: 400
+            ruta: /api/v1/solicitudes
+            fecha: '2026-12-02T09:30:00-05:00'
+            detalles:
+              - campo: titulo
+                problema: debe tener al menos 10 caracteres
+              - campo: tutorCorreo
+                problema: no es un correo válido
+    IdInvalido:
+      description: El identificador no tiene el formato SOL-AAAA-NNN
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            codigo: ID_INVALIDO
+            mensaje: El identificador debe tener el formato SOL-AAAA-NNN
+            estado: 400
+            ruta: /api/v1/solicitudes/14
+            fecha: '2026-12-02T10:20:00-05:00'
+            detalles:
+              - campo: id
+                problema: '14 no cumple el formato SOL-AAAA-NNN'
+    NoAutenticado:
+      description: Falta el JWT, está vencido o su firma no es válida
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            codigo: NO_AUTENTICADO
+            mensaje: Inicie sesión para continuar
+            estado: 401
+            ruta: /api/v1/solicitudes
+            fecha: '2026-12-02T10:20:00-05:00'
+            detalles: []
+    SinPermiso:
+      description: El JWT es válido, pero el rol o el usuario no puede hacer esta operación
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            codigo: SIN_PERMISO
+            mensaje: No tiene permiso para ver esta solicitud
+            estado: 403
+            ruta: /api/v1/solicitudes/SOL-2026-015
+            fecha: '2026-12-02T10:20:00-05:00'
+            detalles: []
+    SolicitudNoEncontrada:
+      description: No existe una solicitud con ese identificador
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            codigo: SOLICITUD_NO_ENCONTRADA
+            mensaje: No existe la solicitud SOL-2026-099
+            estado: 404
+            ruta: /api/v1/solicitudes/SOL-2026-099
+            fecha: '2026-12-02T10:20:00-05:00'
+            detalles: []
+    ErrorInterno:
+      description: Error inesperado del servidor
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            codigo: ERROR_INTERNO
+            mensaje: Ocurrió un error inesperado. Intente de nuevo en unos minutos
+            estado: 500
+            ruta: /api/v1/solicitudes
+            fecha: '2026-12-02T10:20:00-05:00'
+            detalles: []
