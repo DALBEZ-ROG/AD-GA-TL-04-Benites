@@ -1,0 +1,41 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[spanish,es-tabla,es-nodecimaldot]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[a4paper,margin=2.2cm]{geometry}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{float}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xurl}
+
+\newcommand{\ruta}[1]{\texttt{#1}}
+\setlength{\parskip}{4pt}
+
+\begin{document}
+
+\begin{center}
+  {\large\bfseries FORM-TL-03: contrato OpenAPI del servicio Solicitudes y documentos\par}
+  \vspace{3pt}
+  {Aplicaciones Distribuidas (ISR-701) · UTEQ · Equipo BBM: Dariem Benites, Erwin Bueno y Elian Mendoza · 3 de diciembre de 2026\par}
+  \vspace{2pt}
+  {\small Contrato: \ruta{docs/api/openapi.yaml} · Colección de Postman: \ruta{docs/api/} · Repositorio: \url{https://github.com/DALBEZ-ROG/AD-PFC-BBM}\par}
+\end{center}
+
+\section{Decisiones de diseño}
+
+Documentamos \textbf{Solicitudes y documentos} porque, según la tabla de servicios de la FORM-TL-02, es el dueño del expediente del estudiante y atiende ocho de las doce historias de usuario. Partimos de los endpoints de esa tabla y los ajustamos a las reglas de la guía. El contrato usa OpenAPI~3.0.3.
+
+\textbf{Nombres de los recursos.} El recurso principal es \ruta{/api/v1/solicitudes}, en plural y sin verbos. Las versiones del informe son \ruta{/solicitudes/\{id\}/informes}, porque cada versión pertenece a una solicitud y no existe sin ella. El reporte de URKUND es \ruta{/solicitudes/\{id\}/reporte-urkund}, en singular, porque cada expediente tiene un solo reporte vigente: no es una colección. Cambiamos dos rutas de la TL-02. \ruta{/solicitudes/asignadas} pasó a ser el mismo listado \ruta{GET /solicitudes}, que filtra según el rol del JWT, porque «asignadas» no es un recurso sino un filtro. Los reportes del período (HU-12) quedan para E2. Todas las rutas llevan \ruta{/v1}, así que el gateway enruta ahora \ruta{/api/v1/solicitudes}.
+
+\textbf{Verbos y códigos de estado.} \ruta{POST} crea y responde 201 con la cabecera \ruta{Location}; usamos 201 y no 200 porque se crea un recurso nuevo. \ruta{GET} consulta y responde 200. El reporte de URKUND usa \ruta{PUT} porque reemplaza el reporte anterior: enviarlo dos veces deja el mismo resultado. Todos los endpoints responden 400 si los datos no son válidos (por ejemplo, un PDF de más de 20~MB o un porcentaje fuera de 0 a 100), 401 si falta el JWT o está vencido, 404 si la solicitud no existe y 500 ante un error del servidor. Agregamos 403 donde importa el rol: un estudiante que pide una solicitud ajena o alguien que no es el director registrando el reporte (RNF-06).
+
+\textbf{Formato de errores.} Todas las respuestas de error usan el esquema \ruta{Error}, con seis campos: \ruta{codigo} (por ejemplo \ruta{SOLICITUD\_NO\_ENCONTRADA}), que el front-end reconoce sin leer el texto; \ruta{mensaje}, que se muestra al usuario; \ruta{estado}, igual al código HTTP; \ruta{ruta}; \ruta{fecha}; y \ruta{detalles}, con un elemento por cada campo que falló. Así la aplicación web trata todos los errores con el mismo código.
+
+\textbf{Paginación y seguridad.} Los dos listados reciben \ruta{pagina} (desde 1) y \ruta{tamano} (20 por defecto y 100 como máximo), y devuelven \ruta{contenido}, \ruta{totalElementos} y \ruta{totalPaginas}. La seguridad es \ruta{bearerAuth} con JWT y se aplica a todas las rutas: el token lo emite Usuarios, lo valida el API Gateway, y el servicio usa el rol que trae para decidir qué solicitudes muestra.
+
+\end{document}
