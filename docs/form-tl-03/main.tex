@@ -38,4 +38,25 @@ Documentamos \textbf{Solicitudes y documentos} porque, según la tabla de servic
 
 \textbf{Paginación y seguridad.} Los dos listados reciben \ruta{pagina} (desde 1) y \ruta{tamano} (20 por defecto y 100 como máximo), y devuelven \ruta{contenido}, \ruta{totalElementos} y \ruta{totalPaginas}. La seguridad es \ruta{bearerAuth} con JWT y se aplica a todas las rutas: el token lo emite Usuarios, lo valida el API Gateway, y el servicio usa el rol que trae para decidir qué solicitudes muestra.
 
+\section{Endpoints y requisitos que atienden}
+
+\begin{table}[H]
+  \centering
+  \footnotesize
+  \caption{Endpoints del contrato y la historia de usuario de cada uno.}
+  \label{tab:endpoints}
+  \begin{tabularx}{\textwidth}{@{}l >{\raggedright\arraybackslash}p{6.6cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{1.5cm}@{}}
+    \toprule
+    \textbf{Método} & \textbf{Ruta} & \textbf{Qué hace} & \textbf{HU} \\
+    \midrule
+    POST & \ruta{/api/v1/solicitudes} & Registra la solicitud del estudiante autenticado & HU-01 \\
+    GET & \ruta{/api/v1/solicitudes} & Lista por período y estado, según el rol & HU-04, 05, 07 \\
+    GET & \ruta{/api/v1/solicitudes/\{id\}} & Consulta el estado y la última actualización & HU-04 \\
+    POST & \ruta{/api/v1/solicitudes/\{id\}/informes} & Sube una versión del informe en PDF & HU-02, 10 \\
+    GET & \ruta{/api/v1/solicitudes/\{id\}/informes} & Lista las versiones para el tribunal & HU-07 \\
+    PUT & \ruta{/api/v1/solicitudes/\{id\}/reporte-urkund} & Registra el reporte y el porcentaje de URKUND & HU-03 \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
 \end{document}
