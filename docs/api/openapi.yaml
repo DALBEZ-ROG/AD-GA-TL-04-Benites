@@ -186,6 +186,49 @@ paths:
                 detalles: []
         '500':
           $ref: '#/components/responses/ErrorInterno'
+  /api/v1/solicitudes/{id}:
+    parameters:
+      - $ref: '#/components/parameters/IdSolicitud'
+    get:
+      tags: [Solicitudes]
+      summary: Consultar una solicitud por su identificador
+      description: |
+        Devuelve el estado actual y la fecha de la última actualización (HU-04). Un estudiante solo puede
+        consultar sus propias solicitudes; si pide una ajena recibe 403.
+      operationId: consultarSolicitud
+      responses:
+        '200':
+          description: La solicitud
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Solicitud'
+              example:
+                id: SOL-2026-014
+                periodo: SPA-2026-2027
+                titulo: Aplicación móvil para el control de asistencia con reconocimiento facial
+                estudiante:
+                  nombre: Ana Lucía Vera Mora
+                  correo: avera@uteq.edu.ec
+                tutor:
+                  nombre: Carlos Andrade Ruiz
+                  correo: candrade@uteq.edu.ec
+                estado: EN_REVISION
+                informeCargado: true
+                reporteUrkundCargado: true
+                porcentajeUrkund: 8.5
+                fechaRegistro: '2026-12-02T09:30:00-05:00'
+                fechaActualizacion: '2026-12-03T16:10:00-05:00'
+        '400':
+          $ref: '#/components/responses/IdInvalido'
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '403':
+          $ref: '#/components/responses/SinPermiso'
+        '404':
+          $ref: '#/components/responses/SolicitudNoEncontrada'
+        '500':
+          $ref: '#/components/responses/ErrorInterno'
 components:
   securitySchemes:
     bearerAuth:
