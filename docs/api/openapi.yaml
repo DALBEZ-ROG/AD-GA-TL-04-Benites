@@ -20,6 +20,10 @@ security:
 tags:
   - name: Solicitudes
     description: Solicitud de pre-sustentación y su estado
+  - name: Informes
+    description: Versiones del informe en PDF
+  - name: Reporte de URKUND
+    description: Reporte de similitud y su porcentaje
 paths:
   /api/v1/solicitudes:
     post:
@@ -229,6 +233,166 @@ paths:
           $ref: '#/components/responses/SolicitudNoEncontrada'
         '500':
           $ref: '#/components/responses/ErrorInterno'
+  /api/v1/solicitudes/{id}/informes:
+    parameters:
+      - $ref: '#/components/parameters/IdSolicitud'
+    post:
+      tags: [Informes]
+      summary: Subir una versión del informe en PDF
+      description: |
+        El estudiante sube su informe (HU-02) o una corrección (HU-10). Cada subida crea una versión nueva
+        y nunca borra la anterior. Solo se acepta PDF de hasta 20 MB. La entrega se confirma cuando el
+        archivo quedó guardado en MinIO.
+      operationId: subirInforme
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/NuevoInforme'
+            encoding:
+              archivo:
+                contentType: application/pdf
+      responses:
+        '201':
+          description: Versión del informe guardada
+          headers:
+            Location:
+              description: Ruta de la versión creada
+              schema:
+                type: string
+                example: /api/v1/solicitudes/SOL-2026-014/informes/2
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Informe'
+              example:
+                version: 2
+                nombreArchivo: informe-vera-mora-v2.pdf
+                tamanoBytes: 4718592
+                observacionesAtendidas: Se corrigió la metodología según la observación del tribunal
+                fechaCarga: '2026-12-04T18:45:00-05:00'
+                urlDescarga: /api/v1/solicitudes/SOL-2026-014/informes/2/archivo
+        '400':
+          description: El archivo no es un PDF o supera los 20 MB
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                codigo: ARCHIVO_INVALIDO
+                mensaje: El informe debe ser un PDF de hasta 20 MB
+                estado: 400
+                ruta: /api/v1/solicitudes/SOL-2026-014/informes
+                fecha: '2026-12-04T18:45:00-05:00'
+                detalles:
+                  - campo: archivo
+                    problema: el archivo pesa 24 MB
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '404':
+          $ref: '#/components/responses/SolicitudNoEncontrada'
+        '500':
+          $ref: '#/components/responses/ErrorInterno'
+    get:
+      tags: [Informes]
+      summary: Listar las versiones del informe
+      description: |
+        El tribunal revisa y descarga las versiones del informe de un expediente asignado (HU-07). La
+        versión más reciente aparece primero.
+      operationId: listarInformes
+      parameters:
+        - $ref: '#/components/parameters/Pagina'
+        - $ref: '#/components/parameters/Tamano'
+      responses:
+        '200':
+          description: Una página de versiones del informe
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginaInformes'
+              example:
+                contenido:
+                  - version: 2
+                    nombreArchivo: informe-vera-mora-v2.pdf
+                    tamanoBytes: 4718592
+                    observacionesAtendidas: Se corrigió la metodología según la observación del tribunal
+                    fechaCarga: '2026-12-04T18:45:00-05:00'
+                    urlDescarga: /api/v1/solicitudes/SOL-2026-014/informes/2/archivo
+                  - version: 1
+                    nombreArchivo: informe-vera-mora.pdf
+                    tamanoBytes: 4194304
+                    observacionesAtendidas: null
+                    fechaCarga: '2026-12-02T10:15:00-05:00'
+                    urlDescarga: /api/v1/solicitudes/SOL-2026-014/informes/1/archivo
+                pagina: 1
+                tamano: 20
+                totalElementos: 2
+                totalPaginas: 1
+        '400':
+          $ref: '#/components/responses/IdInvalido'
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '404':
+          $ref: '#/components/responses/SolicitudNoEncontrada'
+        '500':
+          $ref: '#/components/responses/ErrorInterno'
+  /api/v1/solicitudes/{id}/reporte-urkund:
+    parameters:
+      - $ref: '#/components/parameters/IdSolicitud'
+    put:
+      tags: [Reporte de URKUND]
+      summary: Registrar o reemplazar el reporte de URKUND
+      description: |
+        El director registra el porcentaje de similitud y adjunta el PDF del reporte (HU-03). Cada
+        expediente tiene un solo reporte vigente, por eso se usa PUT: si se envía otra vez, reemplaza al
+        anterior. Si el porcentaje supera el 20 %, la respuesta lo marca en `superaUmbral`.
+      operationId: registrarReporteUrkund
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/NuevoReporteUrkund'
+            encoding:
+              reporte:
+                contentType: application/pdf
+      responses:
+        '200':
+          description: Reporte registrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReporteUrkund'
+              example:
+                porcentaje: 8.5
+                superaUmbral: false
+                nombreArchivo: urkund-vera-mora.pdf
+                registradoPor: candrade@uteq.edu.ec
+                fechaRegistro: '2026-12-03T16:10:00-05:00'
+        '400':
+          description: El porcentaje está fuera de rango o falta el PDF del reporte
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                codigo: REPORTE_INVALIDO
+                mensaje: El porcentaje de similitud debe estar entre 0 y 100
+                estado: 400
+                ruta: /api/v1/solicitudes/SOL-2026-014/reporte-urkund
+                fecha: '2026-12-03T16:10:00-05:00'
+                detalles:
+                  - campo: porcentaje
+                    problema: '120 no está entre 0 y 100'
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '403':
+          $ref: '#/components/responses/SinPermiso'
+        '404':
+          $ref: '#/components/responses/SolicitudNoEncontrada'
+        '500':
+          $ref: '#/components/responses/ErrorInterno'
 components:
   securitySchemes:
     bearerAuth:
@@ -364,6 +528,104 @@ components:
         totalPaginas:
           type: integer
           example: 1
+    NuevoInforme:
+      type: object
+      required: [archivo]
+      properties:
+        archivo:
+          type: string
+          format: binary
+          description: Informe en PDF de hasta 20 MB
+        observacionesAtendidas:
+          type: string
+          maxLength: 500
+          description: Qué observaciones corrige esta versión (solo en correcciones, HU-10)
+          example: Se corrigió la metodología según la observación del tribunal
+    Informe:
+      type: object
+      required: [version, nombreArchivo, tamanoBytes, fechaCarga, urlDescarga]
+      properties:
+        version:
+          type: integer
+          minimum: 1
+          example: 2
+        nombreArchivo:
+          type: string
+          example: informe-vera-mora-v2.pdf
+        tamanoBytes:
+          type: integer
+          format: int64
+          maximum: 20971520
+          example: 4718592
+        observacionesAtendidas:
+          type: string
+          nullable: true
+          example: Se corrigió la metodología según la observación del tribunal
+        fechaCarga:
+          type: string
+          format: date-time
+          example: '2026-12-04T18:45:00-05:00'
+        urlDescarga:
+          type: string
+          example: /api/v1/solicitudes/SOL-2026-014/informes/2/archivo
+    PaginaInformes:
+      type: object
+      required: [contenido, pagina, tamano, totalElementos, totalPaginas]
+      properties:
+        contenido:
+          type: array
+          items:
+            $ref: '#/components/schemas/Informe'
+        pagina:
+          type: integer
+          example: 1
+        tamano:
+          type: integer
+          example: 20
+        totalElementos:
+          type: integer
+          example: 2
+        totalPaginas:
+          type: integer
+          example: 1
+    NuevoReporteUrkund:
+      type: object
+      required: [porcentaje, reporte]
+      properties:
+        porcentaje:
+          type: number
+          format: double
+          minimum: 0
+          maximum: 100
+          description: Porcentaje de similitud que muestra URKUND
+          example: 8.5
+        reporte:
+          type: string
+          format: binary
+          description: PDF del reporte de URKUND
+    ReporteUrkund:
+      type: object
+      required: [porcentaje, superaUmbral, nombreArchivo, registradoPor, fechaRegistro]
+      properties:
+        porcentaje:
+          type: number
+          format: double
+          example: 8.5
+        superaUmbral:
+          type: boolean
+          description: true si el porcentaje supera el 20 %
+          example: false
+        nombreArchivo:
+          type: string
+          example: urkund-vera-mora.pdf
+        registradoPor:
+          type: string
+          format: email
+          example: candrade@uteq.edu.ec
+        fechaRegistro:
+          type: string
+          format: date-time
+          example: '2026-12-03T16:10:00-05:00'
     Error:
       type: object
       description: Formato único de error para todas las rutas
