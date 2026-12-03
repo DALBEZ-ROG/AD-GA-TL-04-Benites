@@ -1,396 +1,334 @@
 openapi: 3.0.3
 info:
-  title: API de Solicitudes y documentos
+  title: API de Evaluación y actas
   version: 1.0.0
   description: |
-    Contrato del microservicio Solicitudes y documentos del Sistema de gestión de pre-sustentaciones
-    (PFC de Aplicaciones Distribuidas, UTEQ, equipo BBM).
-
-    Este servicio es dueño del expediente del estudiante: la solicitud de pre-sustentación y su estado,
-    las versiones del informe en PDF y el reporte de URKUND con su porcentaje. Las peticiones llegan
-    desde la aplicación web a través del API Gateway, que valida el JWT emitido por el servicio Usuarios.
-
-    Todas las rutas exigen un JWT en la cabecera `Authorization: Bearer <token>`. Todos los errores
-    usan el mismo esquema `Error`.
+    Contrato del microservicio Evaluación y actas del Sistema de gestión de pre-sustentaciones (UTEQ).
+    El tribunal registra sus calificaciones y el coordinador genera el acta de la predefensa.
+    Todas las rutas piden un JWT y todos los errores usan el esquema `Error`.
 servers:
   - url: http://localhost:8080
     description: API Gateway en el entorno local
 security:
   - bearerAuth: []
 tags:
-  - name: Solicitudes
-    description: Solicitud de pre-sustentación y su estado
-  - name: Informes
-    description: Versiones del informe en PDF
-  - name: Reporte de URKUND
-    description: Reporte de similitud y su porcentaje
+  - name: Evaluaciones
+    description: Calificaciones de cada miembro del tribunal
+  - name: Actas
+    description: Acta de la predefensa y sus firmas
 paths:
-  /api/v1/solicitudes:
+  /api/v1/evaluaciones:
     post:
-      tags: [Solicitudes]
-      summary: Registrar una solicitud de pre-sustentación
-      description: |
-        El estudiante autenticado registra su solicitud (HU-01). El servicio toma el estudiante del JWT,
-        le asigna un identificador y la deja en estado ENVIADA.
-      operationId: registrarSolicitud
+      tags: [Evaluaciones]
+      summary: Registrar una evaluación
+      description: Un miembro del tribunal califica una predefensa (HU-08). El docente se toma del JWT.
+      operationId: registrarEvaluacion
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/NuevaSolicitud'
+              $ref: '#/components/schemas/NuevaEvaluacion'
             example:
-              periodo: SPA-2026-2027
-              titulo: Aplicación móvil para el control de asistencia con reconocimiento facial
-              tutorCorreo: candrade@uteq.edu.ec
+              solicitudId: SOL-2026-014
+              propuesta: 5.5
+              documento: 2.7
+              exposicion: 0.9
+              observaciones: Ampliar la justificación de la muestra en la metodología
       responses:
         '201':
-          description: Solicitud registrada
+          description: Evaluación registrada
           headers:
             Location:
-              description: Ruta de la solicitud creada
+              description: Ruta de la evaluación creada
               schema:
                 type: string
-                example: /api/v1/solicitudes/SOL-2026-014
+                example: /api/v1/evaluaciones/EVA-2026-031
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Solicitud'
-              example:
-                id: SOL-2026-014
-                periodo: SPA-2026-2027
-                titulo: Aplicación móvil para el control de asistencia con reconocimiento facial
-                estudiante:
-                  nombre: Ana Lucía Vera Mora
-                  correo: avera@uteq.edu.ec
-                tutor:
-                  nombre: Carlos Andrade Ruiz
-                  correo: candrade@uteq.edu.ec
-                estado: ENVIADA
-                informeCargado: false
-                reporteUrkundCargado: false
-                porcentajeUrkund: null
-                fechaRegistro: '2026-12-02T09:30:00-05:00'
-                fechaActualizacion: '2026-12-02T09:30:00-05:00'
+                $ref: '#/components/schemas/Evaluacion'
+              example: &evaluacion
+                id: EVA-2026-031
+                solicitudId: SOL-2026-014
+                docenteCorreo: mparedes@uteq.edu.ec
+                propuesta: 5.5
+                documento: 2.7
+                exposicion: 0.9
+                total: 9.1
+                observaciones: Ampliar la justificación de la muestra en la metodología
+                fechaRegistro: '2026-12-03T10:40:00-05:00'
+                fechaActualizacion: '2026-12-03T10:40:00-05:00'
         '400':
-          $ref: '#/components/responses/SolicitudInvalida'
+          $ref: '#/components/responses/DatosInvalidos'
         '401':
           $ref: '#/components/responses/NoAutenticado'
+        '403':
+          $ref: '#/components/responses/SinPermiso'
         '404':
-          description: El período o el tutor indicado no existe
+          $ref: '#/components/responses/NoEncontrado'
+        '409':
+          description: El docente ya evaluó esta predefensa
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
               example:
-                codigo: TUTOR_NO_ENCONTRADO
-                mensaje: No existe un docente con el correo candrade@uteq.edu.ec
-                estado: 404
-                ruta: /api/v1/solicitudes
-                fecha: '2026-12-02T09:30:00-05:00'
+                codigo: EVALUACION_REPETIDA
+                mensaje: Usted ya registró su evaluación de SOL-2026-014
+                estado: 409
+                ruta: /api/v1/evaluaciones
+                fecha: '2026-12-03T10:45:00-05:00'
                 detalles: []
         '500':
           $ref: '#/components/responses/ErrorInterno'
     get:
-      tags: [Solicitudes]
-      summary: Listar solicitudes con paginación
-      description: |
-        El coordinador de titulación revisa las solicitudes del período y las filtra por estado (HU-05).
-        Un miembro del tribunal recibe solo los expedientes que tiene asignados (HU-07), y un estudiante,
-        solo las suyas (HU-04). El filtro por rol lo aplica el servicio con el rol del JWT.
-      operationId: listarSolicitudes
+      tags: [Evaluaciones]
+      summary: Listar las evaluaciones de una solicitud
+      description: Devuelve las evaluaciones por páginas. El tribunal solo ve las de sus expedientes (RNF-06).
+      operationId: listarEvaluaciones
       parameters:
-        - name: periodo
+        - name: solicitudId
           in: query
           required: true
-          description: Período académico
+          description: Identificador de la solicitud
           schema:
             type: string
-            example: SPA-2026-2027
-        - name: estado
+            pattern: '^SOL-[0-9]{4}-[0-9]{3}$'
+            example: SOL-2026-014
+        - name: pagina
           in: query
-          required: false
-          description: Filtra por estado de la solicitud
+          description: Número de página, empieza en 1
           schema:
-            $ref: '#/components/schemas/EstadoSolicitud'
-        - $ref: '#/components/parameters/Pagina'
-        - $ref: '#/components/parameters/Tamano'
+            type: integer
+            minimum: 1
+            default: 1
+            example: 1
+        - name: tamano
+          in: query
+          description: Evaluaciones por página
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+            example: 20
       responses:
         '200':
-          description: Una página de solicitudes
+          description: Una página de evaluaciones
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/PaginaSolicitudes'
+                $ref: '#/components/schemas/PaginaEvaluaciones'
               example:
                 contenido:
-                  - id: SOL-2026-014
-                    periodo: SPA-2026-2027
-                    titulo: Aplicación móvil para el control de asistencia con reconocimiento facial
-                    estudiante:
-                      nombre: Ana Lucía Vera Mora
-                      correo: avera@uteq.edu.ec
-                    tutor:
-                      nombre: Carlos Andrade Ruiz
-                      correo: candrade@uteq.edu.ec
-                    estado: EN_REVISION
-                    informeCargado: true
-                    reporteUrkundCargado: true
-                    porcentajeUrkund: 8.5
-                    fechaRegistro: '2026-12-02T09:30:00-05:00'
-                    fechaActualizacion: '2026-12-03T16:10:00-05:00'
-                  - id: SOL-2026-015
-                    periodo: SPA-2026-2027
-                    titulo: Sistema web para la gestión de inventario de laboratorios de la FCC
-                    estudiante:
-                      nombre: Luis Fernando Mora Cedeño
-                      correo: lmora@uteq.edu.ec
-                    tutor:
-                      nombre: María José Paredes León
-                      correo: mparedes@uteq.edu.ec
-                    estado: ENVIADA
-                    informeCargado: true
-                    reporteUrkundCargado: false
-                    porcentajeUrkund: null
-                    fechaRegistro: '2026-12-02T11:05:00-05:00'
-                    fechaActualizacion: '2026-12-02T11:20:00-05:00'
+                  - id: EVA-2026-031
+                    solicitudId: SOL-2026-014
+                    docenteCorreo: mparedes@uteq.edu.ec
+                    propuesta: 5.5
+                    documento: 2.7
+                    exposicion: 0.9
+                    total: 9.1
+                    observaciones: Ampliar la justificación de la muestra en la metodología
+                    fechaRegistro: '2026-12-03T10:40:00-05:00'
+                    fechaActualizacion: '2026-12-03T10:40:00-05:00'
                 pagina: 1
                 tamano: 20
-                totalElementos: 2
+                totalElementos: 1
                 totalPaginas: 1
         '400':
-          description: Algún parámetro de la consulta no es válido
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-              example:
-                codigo: PARAMETRO_INVALIDO
-                mensaje: El tamaño de página debe estar entre 1 y 100
-                estado: 400
-                ruta: /api/v1/solicitudes
-                fecha: '2026-12-02T10:00:00-05:00'
-                detalles:
-                  - campo: tamano
-                    problema: debe ser menor o igual que 100
+          $ref: '#/components/responses/DatosInvalidos'
         '401':
           $ref: '#/components/responses/NoAutenticado'
+        '403':
+          $ref: '#/components/responses/SinPermiso'
         '404':
-          description: El período no existe
+          $ref: '#/components/responses/NoEncontrado'
+        '500':
+          $ref: '#/components/responses/ErrorInterno'
+  /api/v1/evaluaciones/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        description: Identificador de la evaluación
+        schema:
+          type: string
+          pattern: '^EVA-[0-9]{4}-[0-9]{3}$'
+          example: EVA-2026-031
+    get:
+      tags: [Evaluaciones]
+      summary: Consultar una evaluación
+      description: Devuelve una evaluación por su identificador (HU-08).
+      operationId: consultarEvaluacion
+      responses:
+        '200':
+          description: La evaluación
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Evaluacion'
+              example: *evaluacion
+        '400':
+          $ref: '#/components/responses/DatosInvalidos'
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '403':
+          $ref: '#/components/responses/SinPermiso'
+        '404':
+          $ref: '#/components/responses/NoEncontrado'
+        '500':
+          $ref: '#/components/responses/ErrorInterno'
+    put:
+      tags: [Evaluaciones]
+      summary: Corregir una evaluación
+      description: Reemplaza los puntajes y las observaciones. El cambio queda en la bitácora (HU-08). Si el acta ya existe, responde 409.
+      operationId: corregirEvaluacion
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CorreccionEvaluacion'
+            example:
+              propuesta: 5.6
+              documento: 2.7
+              exposicion: 0.9
+              observaciones: La metodología quedó justificada
+              motivo: Error al escribir el puntaje de la propuesta
+      responses:
+        '200':
+          description: Evaluación corregida
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Evaluacion'
+              example:
+                id: EVA-2026-031
+                solicitudId: SOL-2026-014
+                docenteCorreo: mparedes@uteq.edu.ec
+                propuesta: 5.6
+                documento: 2.7
+                exposicion: 0.9
+                total: 9.2
+                observaciones: La metodología quedó justificada
+                fechaRegistro: '2026-12-03T10:40:00-05:00'
+                fechaActualizacion: '2026-12-03T11:05:00-05:00'
+        '400':
+          $ref: '#/components/responses/DatosInvalidos'
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '403':
+          $ref: '#/components/responses/SinPermiso'
+        '404':
+          $ref: '#/components/responses/NoEncontrado'
+        '409':
+          description: El acta ya fue generada
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
               example:
-                codigo: PERIODO_NO_ENCONTRADO
-                mensaje: No existe el período SPA-2030-2031
-                estado: 404
-                ruta: /api/v1/solicitudes
-                fecha: '2026-12-02T10:00:00-05:00'
+                codigo: ACTA_YA_GENERADA
+                mensaje: No se puede corregir la evaluación porque el acta ya existe
+                estado: 409
+                ruta: /api/v1/evaluaciones/EVA-2026-031
+                fecha: '2026-12-03T12:30:00-05:00'
                 detalles: []
         '500':
           $ref: '#/components/responses/ErrorInterno'
-  /api/v1/solicitudes/{id}:
-    parameters:
-      - $ref: '#/components/parameters/IdSolicitud'
-    get:
-      tags: [Solicitudes]
-      summary: Consultar una solicitud por su identificador
-      description: |
-        Devuelve el estado actual y la fecha de la última actualización (HU-04). Un estudiante solo puede
-        consultar sus propias solicitudes; si pide una ajena recibe 403.
-      operationId: consultarSolicitud
-      responses:
-        '200':
-          description: La solicitud
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Solicitud'
-              example:
-                id: SOL-2026-014
-                periodo: SPA-2026-2027
-                titulo: Aplicación móvil para el control de asistencia con reconocimiento facial
-                estudiante:
-                  nombre: Ana Lucía Vera Mora
-                  correo: avera@uteq.edu.ec
-                tutor:
-                  nombre: Carlos Andrade Ruiz
-                  correo: candrade@uteq.edu.ec
-                estado: EN_REVISION
-                informeCargado: true
-                reporteUrkundCargado: true
-                porcentajeUrkund: 8.5
-                fechaRegistro: '2026-12-02T09:30:00-05:00'
-                fechaActualizacion: '2026-12-03T16:10:00-05:00'
-        '400':
-          $ref: '#/components/responses/IdInvalido'
-        '401':
-          $ref: '#/components/responses/NoAutenticado'
-        '403':
-          $ref: '#/components/responses/SinPermiso'
-        '404':
-          $ref: '#/components/responses/SolicitudNoEncontrada'
-        '500':
-          $ref: '#/components/responses/ErrorInterno'
-  /api/v1/solicitudes/{id}/informes:
-    parameters:
-      - $ref: '#/components/parameters/IdSolicitud'
+  /api/v1/actas:
     post:
-      tags: [Informes]
-      summary: Subir una versión del informe en PDF
-      description: |
-        El estudiante sube su informe (HU-02) o una corrección (HU-10). Cada subida crea una versión nueva
-        y nunca borra la anterior. Solo se acepta PDF de hasta 20 MB. La entrega se confirma cuando el
-        archivo quedó guardado en MinIO.
-      operationId: subirInforme
+      tags: [Actas]
+      summary: Generar el acta
+      description: El coordinador genera el acta con las tres evaluaciones vigentes (HU-09). Si falta alguna, responde 409.
+      operationId: generarActa
       requestBody:
         required: true
         content:
-          multipart/form-data:
+          application/json:
             schema:
-              $ref: '#/components/schemas/NuevoInforme'
-            encoding:
-              archivo:
-                contentType: application/pdf
+              $ref: '#/components/schemas/NuevaActa'
+            example:
+              solicitudId: SOL-2026-014
       responses:
         '201':
-          description: Versión del informe guardada
+          description: Acta generada
           headers:
             Location:
-              description: Ruta de la versión creada
+              description: Ruta del acta creada
               schema:
                 type: string
-                example: /api/v1/solicitudes/SOL-2026-014/informes/2
+                example: /api/v1/actas/ACT-2026-009
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Informe'
-              example:
-                version: 2
-                nombreArchivo: informe-vera-mora-v2.pdf
-                tamanoBytes: 4718592
-                observacionesAtendidas: Se corrigió la metodología según la observación del tribunal
-                fechaCarga: '2026-12-04T18:45:00-05:00'
-                urlDescarga: /api/v1/solicitudes/SOL-2026-014/informes/2/archivo
+                $ref: '#/components/schemas/Acta'
+              example: &acta
+                id: ACT-2026-009
+                solicitudId: SOL-2026-014
+                estudiante: Ana Lucía Vera Mora
+                calificaciones:
+                  - docenteCorreo: mparedes@uteq.edu.ec
+                    rol: PRESIDENTE
+                    total: 9.1
+                  - docenteCorreo: jsalazar@uteq.edu.ec
+                    rol: MIEMBRO
+                    total: 8.3
+                  - docenteCorreo: rvillacis@uteq.edu.ec
+                    rol: MIEMBRO
+                    total: 8.7
+                promedioTribunal: 8.7
+                estado: PENDIENTE_FIRMAS
+                fecha: '2026-12-03'
+                firmas: []
         '400':
-          description: El archivo no es un PDF o supera los 20 MB
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-              example:
-                codigo: ARCHIVO_INVALIDO
-                mensaje: El informe debe ser un PDF de hasta 20 MB
-                estado: 400
-                ruta: /api/v1/solicitudes/SOL-2026-014/informes
-                fecha: '2026-12-04T18:45:00-05:00'
-                detalles:
-                  - campo: archivo
-                    problema: el archivo pesa 24 MB
-        '401':
-          $ref: '#/components/responses/NoAutenticado'
-        '404':
-          $ref: '#/components/responses/SolicitudNoEncontrada'
-        '500':
-          $ref: '#/components/responses/ErrorInterno'
-    get:
-      tags: [Informes]
-      summary: Listar las versiones del informe
-      description: |
-        El tribunal revisa y descarga las versiones del informe de un expediente asignado (HU-07). La
-        versión más reciente aparece primero.
-      operationId: listarInformes
-      parameters:
-        - $ref: '#/components/parameters/Pagina'
-        - $ref: '#/components/parameters/Tamano'
-      responses:
-        '200':
-          description: Una página de versiones del informe
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/PaginaInformes'
-              example:
-                contenido:
-                  - version: 2
-                    nombreArchivo: informe-vera-mora-v2.pdf
-                    tamanoBytes: 4718592
-                    observacionesAtendidas: Se corrigió la metodología según la observación del tribunal
-                    fechaCarga: '2026-12-04T18:45:00-05:00'
-                    urlDescarga: /api/v1/solicitudes/SOL-2026-014/informes/2/archivo
-                  - version: 1
-                    nombreArchivo: informe-vera-mora.pdf
-                    tamanoBytes: 4194304
-                    observacionesAtendidas: null
-                    fechaCarga: '2026-12-02T10:15:00-05:00'
-                    urlDescarga: /api/v1/solicitudes/SOL-2026-014/informes/1/archivo
-                pagina: 1
-                tamano: 20
-                totalElementos: 2
-                totalPaginas: 1
-        '400':
-          $ref: '#/components/responses/IdInvalido'
-        '401':
-          $ref: '#/components/responses/NoAutenticado'
-        '404':
-          $ref: '#/components/responses/SolicitudNoEncontrada'
-        '500':
-          $ref: '#/components/responses/ErrorInterno'
-  /api/v1/solicitudes/{id}/reporte-urkund:
-    parameters:
-      - $ref: '#/components/parameters/IdSolicitud'
-    put:
-      tags: [Reporte de URKUND]
-      summary: Registrar o reemplazar el reporte de URKUND
-      description: |
-        El director registra el porcentaje de similitud y adjunta el PDF del reporte (HU-03). Cada
-        expediente tiene un solo reporte vigente, por eso se usa PUT: si se envía otra vez, reemplaza al
-        anterior. Si el porcentaje supera el 20 %, la respuesta lo marca en `superaUmbral`.
-      operationId: registrarReporteUrkund
-      requestBody:
-        required: true
-        content:
-          multipart/form-data:
-            schema:
-              $ref: '#/components/schemas/NuevoReporteUrkund'
-            encoding:
-              reporte:
-                contentType: application/pdf
-      responses:
-        '200':
-          description: Reporte registrado
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ReporteUrkund'
-              example:
-                porcentaje: 8.5
-                superaUmbral: false
-                nombreArchivo: urkund-vera-mora.pdf
-                registradoPor: candrade@uteq.edu.ec
-                fechaRegistro: '2026-12-03T16:10:00-05:00'
-        '400':
-          description: El porcentaje está fuera de rango o falta el PDF del reporte
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-              example:
-                codigo: REPORTE_INVALIDO
-                mensaje: El porcentaje de similitud debe estar entre 0 y 100
-                estado: 400
-                ruta: /api/v1/solicitudes/SOL-2026-014/reporte-urkund
-                fecha: '2026-12-03T16:10:00-05:00'
-                detalles:
-                  - campo: porcentaje
-                    problema: '120 no está entre 0 y 100'
+          $ref: '#/components/responses/DatosInvalidos'
         '401':
           $ref: '#/components/responses/NoAutenticado'
         '403':
           $ref: '#/components/responses/SinPermiso'
         '404':
-          $ref: '#/components/responses/SolicitudNoEncontrada'
+          $ref: '#/components/responses/NoEncontrado'
+        '409':
+          description: Faltan evaluaciones o el acta ya existe
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                codigo: EVALUACIONES_INCOMPLETAS
+                mensaje: Faltan evaluaciones del tribunal, hay 2 de 3
+                estado: 409
+                ruta: /api/v1/actas
+                fecha: '2026-12-03T12:00:00-05:00'
+                detalles: []
+        '500':
+          $ref: '#/components/responses/ErrorInterno'
+  /api/v1/actas/{id}:
+    parameters:
+      - $ref: '#/components/parameters/IdActa'
+    get:
+      tags: [Actas]
+      summary: Consultar un acta
+      description: Devuelve el acta y sus firmas por su identificador (HU-09).
+      operationId: consultarActa
+      responses:
+        '200':
+          description: El acta
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Acta'
+              example: *acta
+        '400':
+          $ref: '#/components/responses/DatosInvalidos'
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '403':
+          $ref: '#/components/responses/SinPermiso'
+        '404':
+          $ref: '#/components/responses/NoEncontrado'
         '500':
           $ref: '#/components/responses/ErrorInterno'
 components:
@@ -399,305 +337,138 @@ components:
       type: http
       scheme: bearer
       bearerFormat: JWT
-      description: JWT emitido por el servicio Usuarios al iniciar sesión. Lleva el correo y el rol del usuario.
+      description: JWT que emite el servicio Usuarios, con el correo y el rol
   parameters:
-    IdSolicitud:
+    IdActa:
       name: id
       in: path
       required: true
-      description: Identificador de la solicitud
+      description: Identificador del acta
       schema:
         type: string
-        pattern: '^SOL-[0-9]{4}-[0-9]{3}$'
-        example: SOL-2026-014
-    Pagina:
-      name: pagina
-      in: query
-      required: false
-      description: Número de página, empieza en 1
-      schema:
-        type: integer
-        minimum: 1
-        default: 1
-        example: 1
-    Tamano:
-      name: tamano
-      in: query
-      required: false
-      description: Cantidad de elementos por página
-      schema:
-        type: integer
-        minimum: 1
-        maximum: 100
-        default: 20
-        example: 20
+        pattern: '^ACT-[0-9]{4}-[0-9]{3}$'
+        example: ACT-2026-009
   schemas:
-    EstadoSolicitud:
-      type: string
-      description: Estado del trámite de pre-sustentación
-      enum: [BORRADOR, ENVIADA, EN_REVISION, LISTA_PARA_PREDEFENSA, PROGRAMADA, CON_OBSERVACIONES, APROBADA]
-      example: ENVIADA
-    Persona:
+    NuevaEvaluacion:
       type: object
-      required: [nombre, correo]
+      required: [solicitudId, propuesta, documento, exposicion]
       properties:
-        nombre:
+        solicitudId:
           type: string
-          example: Ana Lucía Vera Mora
-        correo:
-          type: string
-          format: email
-          example: avera@uteq.edu.ec
-    NuevaSolicitud:
-      type: object
-      required: [periodo, titulo, tutorCorreo]
-      properties:
-        periodo:
-          type: string
-          description: Período académico
-          example: SPA-2026-2027
-        titulo:
-          type: string
-          minLength: 10
-          maxLength: 250
-          description: Título del trabajo de titulación
-          example: Aplicación móvil para el control de asistencia con reconocimiento facial
-        tutorCorreo:
-          type: string
-          format: email
-          description: Correo institucional del director o tutor
-          example: candrade@uteq.edu.ec
-    Solicitud:
-      type: object
-      required: [id, periodo, titulo, estudiante, tutor, estado, informeCargado, reporteUrkundCargado, fechaRegistro, fechaActualizacion]
-      properties:
-        id:
-          type: string
+          pattern: '^SOL-[0-9]{4}-[0-9]{3}$'
           example: SOL-2026-014
-        periodo:
-          type: string
-          example: SPA-2026-2027
-        titulo:
-          type: string
-          example: Aplicación móvil para el control de asistencia con reconocimiento facial
-        estudiante:
-          $ref: '#/components/schemas/Persona'
-        tutor:
-          $ref: '#/components/schemas/Persona'
-        estado:
-          $ref: '#/components/schemas/EstadoSolicitud'
-        informeCargado:
-          type: boolean
-          example: true
-        reporteUrkundCargado:
-          type: boolean
-          example: true
-        porcentajeUrkund:
-          type: number
-          format: double
-          minimum: 0
-          maximum: 100
-          nullable: true
-          description: Porcentaje de similitud; es null mientras no haya reporte
-          example: 8.5
-        fechaRegistro:
-          type: string
-          format: date-time
-          example: '2026-12-02T09:30:00-05:00'
-        fechaActualizacion:
-          type: string
-          format: date-time
-          example: '2026-12-03T16:10:00-05:00'
-    PaginaSolicitudes:
+        propuesta: {type: number, format: double, minimum: 0, maximum: 6, example: 5.5}
+        documento: {type: number, format: double, minimum: 0, maximum: 3, example: 2.7}
+        exposicion: {type: number, format: double, minimum: 0, maximum: 1, example: 0.9}
+        observaciones: {type: string, maxLength: 1000, example: Ampliar la justificación de la muestra en la metodología}
+    CorreccionEvaluacion:
+      type: object
+      required: [propuesta, documento, exposicion, motivo]
+      properties:
+        propuesta: {type: number, format: double, minimum: 0, maximum: 6, example: 5.6}
+        documento: {type: number, format: double, minimum: 0, maximum: 3, example: 2.7}
+        exposicion: {type: number, format: double, minimum: 0, maximum: 1, example: 0.9}
+        observaciones: {type: string, maxLength: 1000, example: La metodología quedó justificada}
+        motivo: {type: string, minLength: 5, maxLength: 300, example: Error al escribir el puntaje de la propuesta}
+    Evaluacion:
+      type: object
+      required: [id, solicitudId, docenteCorreo, propuesta, documento, exposicion, total, fechaRegistro, fechaActualizacion]
+      properties:
+        id: {type: string, example: EVA-2026-031}
+        solicitudId: {type: string, example: SOL-2026-014}
+        docenteCorreo: {type: string, format: email, example: mparedes@uteq.edu.ec}
+        propuesta: {type: number, format: double, minimum: 0, maximum: 6, example: 5.5}
+        documento: {type: number, format: double, minimum: 0, maximum: 3, example: 2.7}
+        exposicion: {type: number, format: double, minimum: 0, maximum: 1, example: 0.9}
+        total: {type: number, format: double, minimum: 0, maximum: 10, example: 9.1}
+        observaciones: {type: string, example: Ampliar la justificación de la muestra en la metodología}
+        fechaRegistro: {type: string, format: date-time, example: '2026-12-03T10:40:00-05:00'}
+        fechaActualizacion: {type: string, format: date-time, example: '2026-12-03T10:40:00-05:00'}
+    PaginaEvaluaciones:
       type: object
       required: [contenido, pagina, tamano, totalElementos, totalPaginas]
       properties:
         contenido:
           type: array
           items:
-            $ref: '#/components/schemas/Solicitud'
-        pagina:
-          type: integer
-          example: 1
-        tamano:
-          type: integer
-          example: 20
-        totalElementos:
-          type: integer
-          example: 2
-        totalPaginas:
-          type: integer
-          example: 1
-    NuevoInforme:
+            $ref: '#/components/schemas/Evaluacion'
+        pagina: {type: integer, example: 1}
+        tamano: {type: integer, example: 20}
+        totalElementos: {type: integer, example: 1}
+        totalPaginas: {type: integer, example: 1}
+    NuevaActa:
       type: object
-      required: [archivo]
+      required: [solicitudId]
       properties:
-        archivo:
+        solicitudId:
           type: string
-          format: binary
-          description: Informe en PDF de hasta 20 MB
-        observacionesAtendidas:
-          type: string
-          maxLength: 500
-          description: Qué observaciones corrige esta versión (solo en correcciones, HU-10)
-          example: Se corrigió la metodología según la observación del tribunal
-    Informe:
+          pattern: '^SOL-[0-9]{4}-[0-9]{3}$'
+          example: SOL-2026-014
+    Acta:
       type: object
-      required: [version, nombreArchivo, tamanoBytes, fechaCarga, urlDescarga]
+      required: [id, solicitudId, estudiante, calificaciones, promedioTribunal, estado, fecha, firmas]
       properties:
-        version:
-          type: integer
-          minimum: 1
-          example: 2
-        nombreArchivo:
-          type: string
-          example: informe-vera-mora-v2.pdf
-        tamanoBytes:
-          type: integer
-          format: int64
-          maximum: 20971520
-          example: 4718592
-        observacionesAtendidas:
-          type: string
-          nullable: true
-          example: Se corrigió la metodología según la observación del tribunal
-        fechaCarga:
-          type: string
-          format: date-time
-          example: '2026-12-04T18:45:00-05:00'
-        urlDescarga:
-          type: string
-          example: /api/v1/solicitudes/SOL-2026-014/informes/2/archivo
-    PaginaInformes:
-      type: object
-      required: [contenido, pagina, tamano, totalElementos, totalPaginas]
-      properties:
-        contenido:
+        id: {type: string, example: ACT-2026-009}
+        solicitudId: {type: string, example: SOL-2026-014}
+        estudiante: {type: string, example: Ana Lucía Vera Mora}
+        calificaciones:
+          type: array
+          minItems: 3
+          maxItems: 3
+          items:
+            type: object
+            required: [docenteCorreo, rol, total]
+            properties:
+              docenteCorreo: {type: string, format: email, example: mparedes@uteq.edu.ec}
+              rol: {type: string, enum: [PRESIDENTE, MIEMBRO], example: PRESIDENTE}
+              total: {type: number, format: double, example: 9.1}
+        promedioTribunal: {type: number, format: double, minimum: 0, maximum: 10, example: 8.7}
+        estado: {type: string, enum: [PENDIENTE_FIRMAS, FIRMADA], example: PENDIENTE_FIRMAS}
+        fecha: {type: string, format: date, example: '2026-12-03'}
+        firmas:
           type: array
           items:
-            $ref: '#/components/schemas/Informe'
-        pagina:
-          type: integer
-          example: 1
-        tamano:
-          type: integer
-          example: 20
-        totalElementos:
-          type: integer
-          example: 2
-        totalPaginas:
-          type: integer
-          example: 1
-    NuevoReporteUrkund:
-      type: object
-      required: [porcentaje, reporte]
-      properties:
-        porcentaje:
-          type: number
-          format: double
-          minimum: 0
-          maximum: 100
-          description: Porcentaje de similitud que muestra URKUND
-          example: 8.5
-        reporte:
-          type: string
-          format: binary
-          description: PDF del reporte de URKUND
-    ReporteUrkund:
-      type: object
-      required: [porcentaje, superaUmbral, nombreArchivo, registradoPor, fechaRegistro]
-      properties:
-        porcentaje:
-          type: number
-          format: double
-          example: 8.5
-        superaUmbral:
-          type: boolean
-          description: true si el porcentaje supera el 20 %
-          example: false
-        nombreArchivo:
-          type: string
-          example: urkund-vera-mora.pdf
-        registradoPor:
-          type: string
-          format: email
-          example: candrade@uteq.edu.ec
-        fechaRegistro:
-          type: string
-          format: date-time
-          example: '2026-12-03T16:10:00-05:00'
+            type: object
+            required: [docenteCorreo, fecha]
+            properties:
+              docenteCorreo: {type: string, format: email, example: mparedes@uteq.edu.ec}
+              fecha: {type: string, format: date-time, example: '2026-12-03T12:20:00-05:00'}
     Error:
       type: object
-      description: Formato único de error para todas las rutas
+      description: Formato único de error
       required: [codigo, mensaje, estado, ruta, fecha, detalles]
       properties:
-        codigo:
-          type: string
-          description: Código del error, en mayúsculas, para que el cliente lo reconozca
-          example: SOLICITUD_NO_ENCONTRADA
-        mensaje:
-          type: string
-          description: Explicación para mostrar al usuario
-          example: No existe la solicitud SOL-2026-099
-        estado:
-          type: integer
-          description: El mismo código de estado HTTP de la respuesta
-          example: 404
-        ruta:
-          type: string
-          example: /api/v1/solicitudes/SOL-2026-099
-        fecha:
-          type: string
-          format: date-time
-          example: '2026-12-02T10:20:00-05:00'
+        codigo: {type: string, example: NO_ENCONTRADO}
+        mensaje: {type: string, example: No existe el recurso solicitado}
+        estado: {type: integer, example: 404}
+        ruta: {type: string, example: /api/v1/evaluaciones/EVA-2026-999}
+        fecha: {type: string, format: date-time, example: '2026-12-03T10:50:00-05:00'}
         detalles:
           type: array
-          description: Un elemento por cada campo con problemas; vacío si el error no es de un campo
           items:
             type: object
             required: [campo, problema]
             properties:
-              campo:
-                type: string
-                example: titulo
-              problema:
-                type: string
-                example: debe tener al menos 10 caracteres
+              campo: {type: string, example: propuesta}
+              problema: {type: string, example: debe estar entre 0 y 6}
   responses:
-    SolicitudInvalida:
-      description: Faltan datos o tienen un formato incorrecto
+    DatosInvalidos:
+      description: Algún dato falta o no es válido
       content:
         application/json:
           schema:
             $ref: '#/components/schemas/Error'
           example:
-            codigo: SOLICITUD_INVALIDA
-            mensaje: La solicitud tiene datos incompletos
+            codigo: DATOS_INVALIDOS
+            mensaje: Hay datos que no son válidos
             estado: 400
-            ruta: /api/v1/solicitudes
-            fecha: '2026-12-02T09:30:00-05:00'
+            ruta: /api/v1/evaluaciones
+            fecha: '2026-12-03T10:50:00-05:00'
             detalles:
-              - campo: titulo
-                problema: debe tener al menos 10 caracteres
-              - campo: tutorCorreo
-                problema: no es un correo válido
-    IdInvalido:
-      description: El identificador no tiene el formato SOL-AAAA-NNN
-      content:
-        application/json:
-          schema:
-            $ref: '#/components/schemas/Error'
-          example:
-            codigo: ID_INVALIDO
-            mensaje: El identificador debe tener el formato SOL-AAAA-NNN
-            estado: 400
-            ruta: /api/v1/solicitudes/14
-            fecha: '2026-12-02T10:20:00-05:00'
-            detalles:
-              - campo: id
-                problema: '14 no cumple el formato SOL-AAAA-NNN'
+              - campo: propuesta
+                problema: debe estar entre 0 y 6
     NoAutenticado:
-      description: Falta el JWT, está vencido o su firma no es válida
+      description: Falta el JWT o no es válido
       content:
         application/json:
           schema:
@@ -706,34 +477,34 @@ components:
             codigo: NO_AUTENTICADO
             mensaje: Inicie sesión para continuar
             estado: 401
-            ruta: /api/v1/solicitudes
-            fecha: '2026-12-02T10:20:00-05:00'
+            ruta: /api/v1/evaluaciones
+            fecha: '2026-12-03T10:50:00-05:00'
             detalles: []
     SinPermiso:
-      description: El JWT es válido, pero el rol o el usuario no puede hacer esta operación
+      description: El usuario no puede hacer esta operación
       content:
         application/json:
           schema:
             $ref: '#/components/schemas/Error'
           example:
             codigo: SIN_PERMISO
-            mensaje: No tiene permiso para ver esta solicitud
+            mensaje: No pertenece al tribunal de este expediente
             estado: 403
-            ruta: /api/v1/solicitudes/SOL-2026-015
-            fecha: '2026-12-02T10:20:00-05:00'
+            ruta: /api/v1/evaluaciones
+            fecha: '2026-12-03T10:50:00-05:00'
             detalles: []
-    SolicitudNoEncontrada:
-      description: No existe una solicitud con ese identificador
+    NoEncontrado:
+      description: No existe el recurso
       content:
         application/json:
           schema:
             $ref: '#/components/schemas/Error'
           example:
-            codigo: SOLICITUD_NO_ENCONTRADA
-            mensaje: No existe la solicitud SOL-2026-099
+            codigo: NO_ENCONTRADO
+            mensaje: No existe el recurso solicitado
             estado: 404
-            ruta: /api/v1/solicitudes/SOL-2026-099
-            fecha: '2026-12-02T10:20:00-05:00'
+            ruta: /api/v1/evaluaciones/EVA-2026-999
+            fecha: '2026-12-03T10:50:00-05:00'
             detalles: []
     ErrorInterno:
       description: Error inesperado del servidor
@@ -743,8 +514,8 @@ components:
             $ref: '#/components/schemas/Error'
           example:
             codigo: ERROR_INTERNO
-            mensaje: Ocurrió un error inesperado. Intente de nuevo en unos minutos
+            mensaje: Ocurrió un error inesperado
             estado: 500
-            ruta: /api/v1/solicitudes
-            fecha: '2026-12-02T10:20:00-05:00'
+            ruta: /api/v1/evaluaciones
+            fecha: '2026-12-03T10:50:00-05:00'
             detalles: []
