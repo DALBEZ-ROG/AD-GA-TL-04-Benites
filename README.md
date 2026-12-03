@@ -7,6 +7,12 @@ Este repositorio se usa en las cuatro entregas del PFC: E1 (definición, requisi
 E2 (microservicios, API y contenedores), E3 (base de datos distribuida y procesamiento) y E4 (sistema final
 y defensa).
 
+## GA-TL-04: trabajo individual de Dariem Benites
+
+Este repositorio es una copia de [DALBEZ-ROG/AD-PFC-BBM](https://github.com/DALBEZ-ROG/AD-PFC-BBM) hasta el commit
+`dd90ff0` (2 de diciembre de 2026). Todo lo anterior a ese commit es trabajo de los equipos BCCP y BBM, y cada commit
+sigue a nombre de su autor. Lo de GA-TL-04 empieza después de ese commit y documenta el servicio Evaluación y actas.
+
 ## Equipo BBM (desde FORM-TL-02)
 
 Desde la semana 5 el PFC lo continúa el equipo BBM, con el proyecto que Dariem Benites trabajó en E1.
