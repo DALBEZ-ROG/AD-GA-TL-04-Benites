@@ -1,0 +1,97 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[spanish,es-tabla,es-nodecimaldot]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[a4paper,margin=2.2cm]{geometry}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{float}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xurl}
+
+\newcommand{\ruta}[1]{\texttt{#1}}
+\setlength{\parskip}{4pt}
+
+\begin{document}
+
+\begin{center}
+  {\large\bfseries GA-TL-04: contrato OpenAPI del servicio Evaluación y actas\par}
+  \vspace{3pt}
+  {Aplicaciones Distribuidas (ISR-701) · UTEQ · Dariem Alberto Benites Pérez · 5 de diciembre de 2026\par}
+  \vspace{2pt}
+  {\small Repositorio: \url{https://github.com/DALBEZ-ROG/AD-GA-TL-04-Benites}\par}
+\end{center}
+
+\section{Decisiones de diseño}
+
+\textbf{Servicio.} El contrato describe Evaluación y actas del Sistema de gestión de pre-sustentaciones. Ahí el tribunal pone sus notas y el coordinador genera el acta. Solicitudes y documentos ya se documentó en la FORM-TL-03 con el equipo BBM, así que aquí no se repite. El contrato (\ruta{docs/api/openapi.yaml}) usa OpenAPI~3.0.3.
+
+\textbf{Nombres de los recursos.} Hay dos recursos, los dos en plural y sin verbos: \ruta{evaluaciones} y \ruta{actas}. Una evaluación es la calificación de un docente sobre una predefensa. El acta junta las tres. Todas las rutas empiezan con \ruta{/api/v1}. Los identificadores dicen de qué recurso son: \ruta{EVA-2026-031} y \ruta{ACT-2026-009}.
+
+\textbf{Reglas del proceso.} Los puntajes salen de la rúbrica que contó la entrevistada: propuesta sobre 6, documento sobre 3 y exposición sobre 1. El docente se toma del JWT y no del cuerpo, para que nadie califique a nombre de otro. El acta recibe solo la solicitud: las notas las busca el servicio en su base, así no puede salir un acta con una nota que no está registrada (riesgo R02).
+
+\textbf{Verbos y códigos.} \ruta{POST} crea y responde 201 con \ruta{Location}. \ruta{GET} responde 200. \ruta{PUT} corrige una evaluación: reemplaza los puntajes que había y pide un motivo, que queda en la bitácora (HU-08). Todas las rutas responden 400, 401, 403, 404 y 500. El 403 es para un docente que no es del tribunal de ese expediente (RNF-06). El 409 se usa cuando el pedido choca con algo que ya pasó: el docente ya evaluó, el acta ya existe o faltan evaluaciones. No es 400, porque los datos enviados están bien.
+
+\textbf{Errores.} Todas las rutas usan el esquema \ruta{Error}: \ruta{codigo}, \ruta{mensaje}, \ruta{estado}, \ruta{ruta}, \ruta{fecha} y \ruta{detalles}. El programa se guía por \ruta{codigo}, y \ruta{mensaje} se le muestra a la persona.
+
+\textbf{Paginación y seguridad.} El único listado recibe \ruta{pagina} (desde 1) y \ruta{tamano} (20 por defecto, 100 como máximo). La seguridad es Bearer JWT en todas las rutas.
+
+\textbf{Lo que no incluye.} No hay una ruta para firmar el acta ni para la nota final (40~\% del tribunal y 60~\% del docente de Titulación~II). El contrato todavía no está implementado. Los nombres, correos y notas de los ejemplos son inventados.
+
+\section{Endpoints y requisitos que atienden}
+
+\begin{table}[H]
+  \centering
+  \footnotesize
+  \caption{Endpoints del contrato y la historia de usuario de cada uno.}
+  \label{tab:endpoints}
+  \begin{tabularx}{\textwidth}{@{}l >{\raggedright\arraybackslash}p{4.6cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{2.2cm}@{}}
+    \toprule
+    \textbf{Método} & \textbf{Ruta} & \textbf{Qué hace} & \textbf{Requisito} \\
+    \midrule
+    POST & \ruta{/api/v1/evaluaciones} & Registra la calificación de un miembro del tribunal & HU-08 \\
+    GET & \ruta{/api/v1/evaluaciones} & Lista las evaluaciones de una solicitud, por páginas & HU-08, RNF-06 \\
+    GET & \ruta{/api/v1/evaluaciones/\{id\}} & Consulta una evaluación & HU-08 \\
+    PUT & \ruta{/api/v1/evaluaciones/\{id\}} & Corrige una evaluación y guarda el motivo & HU-08 \\
+    POST & \ruta{/api/v1/actas} & Genera el acta con las tres evaluaciones & HU-09 \\
+    GET & \ruta{/api/v1/actas/\{id\}} & Consulta un acta y sus firmas & HU-09 \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\section{Validación y colección de Postman}
+
+Swagger Editor cargó el contrato sin errores el 3 de diciembre de 2026; la captura está en \ruta{evidencias/capturas/ga-tl-04/}. La colección y el entorno, con las variables \ruta{baseUrl} y \ruta{token}, están en \ruta{docs/api/}. Tienen 6 peticiones y 39 respuestas de ejemplo.
+
+\section{Aportes}
+
+\begin{table}[H]
+  \centering
+  \small
+  \caption{Qué se hizo y quién lo hizo.}
+  \label{tab:aportes}
+  \begin{tabularx}{\textwidth}{@{}l >{\raggedright\arraybackslash}X@{}}
+    \toprule
+    \textbf{Quién} & \textbf{Aporte} \\
+    \midrule
+    Dariem Benites & Eligió el servicio y revisó el contrato antes de subirlo. Revisó la colección en Postman. Tomó la captura de Swagger Editor. Entregó la carátula. Lo demás lo preparó con Claude, como dice la declaración. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+El repositorio es una copia de \ruta{AD-PFC-BBM} hasta el commit \ruta{dd90ff0}. Lo anterior es de los equipos BCCP y BBM; lo de esta tarea empieza después.
+
+\section{Declaración de uso de inteligencia artificial}
+
+\noindent
+\begin{tabularx}{\textwidth}{@{}>{\bfseries}l >{\raggedright\arraybackslash}X@{}}
+  Herramienta: & Claude (Anthropic), modelo Claude Opus 5.5, en la aplicación Claude Code. \\[4pt]
+  Para qué se usó: & Ayudar a revisar si el contrato hecho estaba bien y sin errores, sus ejemplos y los scripts que lo validan. Y ver si el documento tenia fallas ortográficas. \\[4pt]
+  Cómo se verificó: & El contrato pasó por \ruta{openapi-spec-validator}. Un script comprobó que los 42 ejemplos cumplen su esquema, y otro, que las 39 respuestas de Postman son iguales a las del contrato. \\
+\end{tabularx}
+
+\end{document}
