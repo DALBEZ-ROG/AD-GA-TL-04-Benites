@@ -13,6 +13,17 @@ Este repositorio es una copia de [DALBEZ-ROG/AD-PFC-BBM](https://github.com/DALB
 `dd90ff0` (2 de diciembre de 2026). Todo lo anterior a ese commit es trabajo de los equipos BCCP y BBM, y cada commit
 sigue a nombre de su autor. Lo de GA-TL-04 empieza después de ese commit y documenta el servicio Evaluación y actas.
 
+| Archivo | Contenido |
+|---|---|
+| [`docs/api/openapi.yaml`](docs/api/openapi.yaml) | Contrato OpenAPI 3.0.3 con 6 endpoints |
+| [`docs/api/evaluacion.postman_collection.json`](docs/api/evaluacion.postman_collection.json) | Colección de Postman |
+| [`docs/api/ga-tl-04-local.postman_environment.json`](docs/api/ga-tl-04-local.postman_environment.json) | Entorno con `baseUrl` y `token` |
+| [`docs/ga-tl-04/main.pdf`](docs/ga-tl-04/main.pdf) | Documento de la tarea |
+| [`evidencias/capturas/ga-tl-04/`](evidencias/capturas/ga-tl-04/) | Captura de Swagger Editor, con fecha y hora |
+
+Para compilar el documento, dentro de `docs/ga-tl-04/` se corre `pdflatex main.tex` dos veces (no tiene
+bibliografía). La carátula se compila con `pdflatex caratula.tex`, dentro de `docs/ga-tl-04/caratula/`. Se usó MiKTeX.
+
 ## Equipo BBM (desde FORM-TL-02)
 
 Desde la semana 5 el PFC lo continúa el equipo BBM, con el proyecto que Dariem Benites trabajó en E1.
