@@ -1,0 +1,1806 @@
+{
+  "info": {
+    "_postman_id": "67cdfe7a-3d00-4a3e-b23e-213b496a4d37",
+    "name": "API de Evaluación y actas v1.0.0",
+    "description": "Colección del contrato docs/api/openapi.yaml. Usa las variables de entorno {{baseUrl}} y {{token}} del entorno «GA-TL-04 local».",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "52078748"
+  },
+  "item": [
+    {
+      "name": "Evaluaciones",
+      "item": [
+        {
+          "name": "POST /api/v1/evaluaciones  (Registrar una evaluación)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"solicitudId\": \"SOL-2026-014\",\n  \"propuesta\": 5.5,\n  \"documento\": 2.7,\n  \"exposicion\": 0.9,\n  \"observaciones\": \"Ampliar la justificación de la muestra en la metodología\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/evaluaciones",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "evaluaciones"
+              ]
+            },
+            "description": "Registrar una evaluación\n\nUn miembro del tribunal califica una predefensa (HU-08). El docente se toma del JWT."
+          },
+          "response": [
+            {
+              "name": "201 Evaluación registrada",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"solicitudId\": \"SOL-2026-014\",\n  \"propuesta\": 5.5,\n  \"documento\": 2.7,\n  \"exposicion\": 0.9,\n  \"observaciones\": \"Ampliar la justificación de la muestra en la metodología\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/evaluaciones",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "evaluaciones"
+                  ]
+                },
+                "description": "Registrar una evaluación\n\nUn miembro del tribunal califica una predefensa (HU-08). El docente se toma del JWT."
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"id\": \"EVA-2026-031\",\n  \"solicitudId\": \"SOL-2026-014\",\n  \"docenteCorreo\": \"mparedes@uteq.edu.ec\",\n  \"propuesta\": 5.5,\n  \"documento\": 2.7,\n  \"exposicion\": 0.9,\n  \"total\": 9.1,\n  \"observaciones\": \"Ampliar la justificación de la muestra en la metodología\",\n  \"fechaRegistro\": \"2026-12-03T10:40:00-05:00\",\n  \"fechaActualizacion\": \"2026-12-03T10:40:00-05:00\"\n}"
+            },
+            {
+              "name": "400 Algún dato falta o no es válido",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"solicitudId\": \"SOL-2026-014\",\n  \"propuesta\": 5.5,\n  \"documento\": 2.7,\n  \"exposicion\": 0.9,\n  \"observaciones\": \"Ampliar la justificación de la muestra en la metodología\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/evaluaciones",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "evaluaciones"
+                  ]
+                },
+                "description": "Registrar una evaluación\n\nUn miembro del tribunal califica una predefensa (HU-08). El docente se toma del JWT."
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"codigo\": \"DATOS_INVALIDOS\",\n  \"mensaje\": \"Hay datos que no son válidos\",\n  \"estado\": 400,\n  \"ruta\": \"/api/v1/evaluaciones\",\n  \"fecha\": \"2026-12-03T10:50:00-05:00\",\n  \"detalles\": [\n    {\n      \"campo\": \"propuesta\",\n      \"problema\": \"debe estar entre 0 y 6\"\n    }\n  ]\n}"
+            },
+            {
+              "name": "401 Falta el JWT o no es válido",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"solicitudId\": \"SOL-2026-014\",\n  \"propuesta\": 5.5,\n  \"documento\": 2.7,\n  \"exposicion\": 0.9,\n  \"observaciones\": \"Ampliar la justificación de la muestra en la metodología\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/evaluaciones",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "evaluaciones"
+                  ]
+                },
+                "description": "Registrar una evaluación\n\nUn miembro del tribunal califica una predefensa (HU-08). El docente se toma del JWT."
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"codigo\": \"NO_AUTENTICADO\",\n  \"mensaje\": \"Inicie sesión para continuar\",\n  \"estado\": 401,\n  \"ruta\": \"/api/v1/evaluaciones\",\n  \"fecha\": \"2026-12-03T10:50:00-05:00\",\n  \"detalles\": []\n}"
+            },
+            {
+              "name": "403 El usuario no puede hacer esta operación",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"solicitudId\": \"SOL-2026-014\",\n  \"propuesta\": 5.5,\n  \"documento\": 2.7,\n  \"exposicion\": 0.9,\n  \"observaciones\": \"Ampliar la justificación de la muestra en la metodología\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/evaluaciones",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "evaluaciones"
+                  ]
+                },
+                "description": "Registrar una evaluación\n\nUn miembro del tribunal califica una predefensa (HU-08). El docente se toma del JWT."
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"codigo\": \"SIN_PERMISO\",\n  \"mensaje\": \"No pertenece al tribunal de este expediente\",\n  \"estado\": 403,\n  \"ruta\": \"/api/v1/evaluaciones\",\n  \"fecha\": \"2026-12-03T10:50:00-05:00\",\n  \"detalles\": []\n}"
+            },
+            {
+              "name": "404 No existe el recurso",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"solicitudId\": \"SOL-2026-014\",\n  \"propuesta\": 5.5,\n  \"documento\": 2.7,\n  \"exposicion\": 0.9,\n  \"observaciones\": \"Ampliar la justificación de la muestra en la metodología\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/evaluaciones",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "evaluaciones"
+                  ]
+                },
+                "description": "Registrar una evaluación\n\nUn miembro del tribunal califica una predefensa (HU-08). El docente se toma del JWT."
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"codigo\": \"NO_ENCONTRADO\",\n  \"mensaje\": \"No existe el recurso solicitado\",\n  \"estado\": 404,\n  \"ruta\": \"/api/v1/evaluaciones/EVA-2026-999\",\n  \"fecha\": \"2026-12-03T10:50:00-05:00\",\n  \"detalles\": []\n}"
+            },
+            {
+              "name": "409 El docente ya evaluó esta predefensa",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"solicitudId\": \"SOL-2026-014\",\n  \"propuesta\": 5.5,\n  \"documento\": 2.7,\n  \"exposicion\": 0.9,\n  \"observaciones\": \"Ampliar la justificación de la muestra en la metodología\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/evaluaciones",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "evaluaciones"
+                  ]
+                },
+                "description": "Registrar una evaluación\n\nUn miembro del tribunal califica una predefensa (HU-08). El docente se toma del JWT."
+              },
+              "status": "Conflict",
+              "code": 409,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"codigo\": \"EVALUACION_REPETIDA\",\n  \"mensaje\": \"Usted ya registró su evaluación de SOL-2026-014\",\n  \"estado\": 409,\n  \"ruta\": \"/api/v1/evaluaciones\",\n  \"fecha\": \"2026-12-03T10:45:00-05:00\",\n  \"detalles\": []\n}"
+            },
+            {
+              "name": "500 Error inesperado del servidor",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"solicitudId\": \"SOL-2026-014\",\n  \"propuesta\": 5.5,\n  \"documento\": 2.7,\n  \"exposicion\": 0.9,\n  \"observaciones\": \"Ampliar la justificación de la muestra en la metodología\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/evaluaciones",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "evaluaciones"
+                  ]
+                },
+                "description": "Registrar una evaluación\n\nUn miembro del tribunal califica una predefensa (HU-08). El docente se toma del JWT."
+              },
+              "status": "Internal Server Error",
+              "code": 500,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"codigo\": \"ERROR_INTERNO\",\n  \"mensaje\": \"Ocurrió un error inesperado\",\n  \"estado\": 500,\n  \"ruta\": \"/api/v1/evaluaciones\",\n  \"fecha\": \"2026-12-03T10:50:00-05:00\",\n  \"detalles\": []\n}"
+            }
+          ]
+        },
+        {
+          "name": "GET /api/v1/evaluaciones  (Listar las evaluaciones de una solicitud)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/evaluaciones?solicitudId=SOL-2026-014&pagina=1&tamano=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "evaluaciones"
+              ],
+              "query": [
+                {
+                  "key": "solicitudId",
+                  "value": "SOL-2026-014",
+                  "description": "Identificador de la solicitud"
+                },
+                {
+                  "key": "pagina",
+                  "value": "1",
+                  "description": "Número de página, empieza en 1"
+                },
+                {
+                  "key": "tamano",
+                  "value": "20",
+                  "description": "Evaluaciones por página"
+                }
+              ]
+            },
+            "description": "Listar las evaluaciones de una solicitud\n\nDevuelve las evaluaciones por páginas. El tribunal solo ve las de sus expedientes (RNF-06)."
+          },
+          "response": [
+            {
+              "name": "200 Una página de evaluaciones",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/evaluaciones?solicitudId=SOL-2026-014&pagina=1&tamano=20",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "evaluaciones"
+                  ],
+                  "query": [
+                    {
+                      "key": "solicitudId",
+                      "value": "SOL-2026-014",
+                      "description": "Identificador de la solicitud"
+                    },
+                    {
+                      "key": "pagina",
+                      "value": "1",
+                      "description": "Número de página, empieza en 1"
+                    },
+                    {
+                      "key": "tamano",
+                      "value": "20",
+                      "description": "Evaluaciones por página"
+                    }
+                  ]
+                },
+                "description": "Listar las evaluaciones de una solicitud\n\nDevuelve las evaluaciones por páginas. El tribunal solo ve las de sus expedientes (RNF-06)."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"contenido\": [\n    {\n      \"id\": \"EVA-2026-031\",\n      \"solicitudId\": \"SOL-2026-014\",\n      \"docenteCorreo\": \"mparedes@uteq.edu.ec\",\n      \"propuesta\": 5.5,\n      \"documento\": 2.7,\n      \"exposicion\": 0.9,\n      \"total\": 9.1,\n      \"observaciones\": \"Ampliar la justificación de la muestra en la metodología\",\n      \"fechaRegistro\": \"2026-12-03T10:40:00-05:00\",\n      \"fechaActualizacion\": \"2026-12-03T10:40:00-05:00\"\n    }\n  ],\n  \"pagina\": 1,\n  \"tamano\": 20,\n  \"totalElementos\": 1,\n  \"totalPaginas\": 1\n}"
+            },
+            {
+              "name": "400 Algún dato falta o no es válido",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/evaluaciones?solicitudId=SOL-2026-014&pagina=1&tamano=20",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "evaluaciones"
+                  ],
+                  "query": [
+                    {
+                      "key": "solicitudId",
+                      "value": "SOL-2026-014",
+                      "description": "Identificador de la solicitud"
+                    },
+                    {
+                      "key": "pagina",
+                      "value": "1",
+                      "description": "Número de página, empieza en 1"
+                    },
+                    {
+                      "key": "tamano",
+                      "value": "20",
+                      "description": "Evaluaciones por página"
+                    }
+                  ]
+                },
+                "description": "Listar las evaluaciones de una solicitud\n\nDevuelve las evaluaciones por páginas. El tribunal solo ve las de sus expedientes (RNF-06)."
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"codigo\": \"DATOS_INVALIDOS\",\n  \"mensaje\": \"Hay datos que no son válidos\",\n  \"estado\": 400,\n  \"ruta\": \"/api/v1/evaluaciones\",\n  \"fecha\": \"2026-12-03T10:50:00-05:00\",\n  \"detalles\": [\n    {\n      \"campo\": \"propuesta\",\n      \"problema\": \"debe estar entre 0 y 6\"\n    }\n  ]\n}"
+            },
+            {
+              "name": "401 Falta el JWT o no es válido",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/evaluaciones?solicitudId=SOL-2026-014&pagina=1&tamano=20",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "evaluaciones"
+                  ],
+                  "query": [
+                    {
+                      "key": "solicitudId",
+                      "value": "SOL-2026-014",
+                      "description": "Identificador de la solicitud"
+                    },
+                    {
+                      "key": "pagina",
+                      "value": "1",
+                      "description": "Número de página, empieza en 1"
+                    },
+                    {
+                      "key": "tamano",
+                      "value": "20",
+                      "description": "Evaluaciones por página"
+                    }
+                  ]
+                },
+                "description": "Listar las evaluaciones de una solicitud\n\nDevuelve las evaluaciones por páginas. El tribunal solo ve las de sus expedientes (RNF-06)."
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"codigo\": \"NO_AUTENTICADO\",\n  \"mensaje\": \"Inicie sesión para continuar\",\n  \"estado\": 401,\n  \"ruta\": \"/api/v1/evaluaciones\",\n  \"fecha\": \"2026-12-03T10:50:00-05:00\",\n  \"detalles\": []\n}"
+            },
+            {
+              "name": "403 El usuario no puede hacer esta operación",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/evaluaciones?solicitudId=SOL-2026-014&pagina=1&tamano=20",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "evaluaciones"
+                  ],
+                  "query": [
+                    {
+                      "key": "solicitudId",
+                      "value": "SOL-2026-014",
+                      "description": "Identificador de la solicitud"
+                    },
+                    {
+                      "key": "pagina",
+                      "value": "1",
+                      "description": "Número de página, empieza en 1"
+                    },
+                    {
+                      "key": "tamano",
+                      "value": "20",
+                      "description": "Evaluaciones por página"
+                    }
+                  ]
+                },
+                "description": "Listar las evaluaciones de una solicitud\n\nDevuelve las evaluaciones por páginas. El tribunal solo ve las de sus expedientes (RNF-06)."
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"codigo\": \"SIN_PERMISO\",\n  \"mensaje\": \"No pertenece al tribunal de este expediente\",\n  \"estado\": 403,\n  \"ruta\": \"/api/v1/evaluaciones\",\n  \"fecha\": \"2026-12-03T10:50:00-05:00\",\n  \"detalles\": []\n}"
+            },
+            {
+              "name": "404 No existe el recurso",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/evaluaciones?solicitudId=SOL-2026-014&pagina=1&tamano=20",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "evaluaciones"
+                  ],
+                  "query": [
+                    {
+                      "key": "solicitudId",
+                      "value": "SOL-2026-014",
+                      "description": "Identificador de la solicitud"
+                    },
+                    {
+                      "key": "pagina",
+                      "value": "1",
+                      "description": "Número de página, empieza en 1"
+                    },
+                    {
+                      "key": "tamano",
+                      "value": "20",
+                      "description": "Evaluaciones por página"
+                    }
+                  ]
+                },
+                "description": "Listar las evaluaciones de una solicitud\n\nDevuelve las evaluaciones por páginas. El tribunal solo ve las de sus expedientes (RNF-06)."
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"codigo\": \"NO_ENCONTRADO\",\n  \"mensaje\": \"No existe el recurso solicitado\",\n  \"estado\": 404,\n  \"ruta\": \"/api/v1/evaluaciones/EVA-2026-999\",\n  \"fecha\": \"2026-12-03T10:50:00-05:00\",\n  \"detalles\": []\n}"
+            },
+            {
+              "name": "500 Error inesperado del servidor",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/evaluaciones?solicitudId=SOL-2026-014&pagina=1&tamano=20",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "evaluaciones"
+                  ],
+                  "query": [
+                    {
+                      "key": "solicitudId",
+                      "value": "SOL-2026-014",
+                      "description": "Identificador de la solicitud"
+                    },
+                    {
+                      "key": "pagina",
+                      "value": "1",
+                      "description": "Número de página, empieza en 1"
+                    },
+                    {
+                      "key": "tamano",
+                      "value": "20",
+                      "description": "Evaluaciones por página"
+                    }
+                  ]
+                },
+                "description": "Listar las evaluaciones de una solicitud\n\nDevuelve las evaluaciones por páginas. El tribunal solo ve las de sus expedientes (RNF-06)."
+              },
+              "status": "Internal Server Error",
+              "code": 500,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"codigo\": \"ERROR_INTERNO\",\n  \"mensaje\": \"Ocurrió un error inesperado\",\n  \"estado\": 500,\n  \"ruta\": \"/api/v1/evaluaciones\",\n  \"fecha\": \"2026-12-03T10:50:00-05:00\",\n  \"detalles\": []\n}"
+            }
+          ]
+        },
+        {
+          "name": "GET /api/v1/evaluaciones/{id}  (Consultar una evaluación)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/evaluaciones/EVA-2026-031",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "evaluaciones",
+                "EVA-2026-031"
+              ]
+            },
+            "description": "Consultar una evaluación\n\nDevuelve una evaluación por su identificador (HU-08)."
+          },
+          "response": [
+            {
+              "name": "200 La evaluación",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/evaluaciones/EVA-2026-031",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "evaluaciones",
+                    "EVA-2026-031"
+                  ]
+                },
+                "description": "Consultar una evaluación\n\nDevuelve una evaluación por su identificador (HU-08)."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"id\": \"EVA-2026-031\",\n  \"solicitudId\": \"SOL-2026-014\",\n  \"docenteCorreo\": \"mparedes@uteq.edu.ec\",\n  \"propuesta\": 5.5,\n  \"documento\": 2.7,\n  \"exposicion\": 0.9,\n  \"total\": 9.1,\n  \"observaciones\": \"Ampliar la justificación de la muestra en la metodología\",\n  \"fechaRegistro\": \"2026-12-03T10:40:00-05:00\",\n  \"fechaActualizacion\": \"2026-12-03T10:40:00-05:00\"\n}"
+            },
+            {
+              "name": "400 Algún dato falta o no es válido",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/evaluaciones/EVA-2026-031",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "evaluaciones",
+                    "EVA-2026-031"
+                  ]
+                },
+                "description": "Consultar una evaluación\n\nDevuelve una evaluación por su identificador (HU-08)."
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"codigo\": \"DATOS_INVALIDOS\",\n  \"mensaje\": \"Hay datos que no son válidos\",\n  \"estado\": 400,\n  \"ruta\": \"/api/v1/evaluaciones\",\n  \"fecha\": \"2026-12-03T10:50:00-05:00\",\n  \"detalles\": [\n    {\n      \"campo\": \"propuesta\",\n      \"problema\": \"debe estar entre 0 y 6\"\n    }\n  ]\n}"
+            },
+            {
+              "name": "401 Falta el JWT o no es válido",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/evaluaciones/EVA-2026-031",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "evaluaciones",
+                    "EVA-2026-031"
+                  ]
+                },
+                "description": "Consultar una evaluación\n\nDevuelve una evaluación por su identificador (HU-08)."
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"codigo\": \"NO_AUTENTICADO\",\n  \"mensaje\": \"Inicie sesión para continuar\",\n  \"estado\": 401,\n  \"ruta\": \"/api/v1/evaluaciones\",\n  \"fecha\": \"2026-12-03T10:50:00-05:00\",\n  \"detalles\": []\n}"
+            },
+            {
+              "name": "403 El usuario no puede hacer esta operación",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/evaluaciones/EVA-2026-031",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "evaluaciones",
+                    "EVA-2026-031"
+                  ]
+                },
+                "description": "Consultar una evaluación\n\nDevuelve una evaluación por su identificador (HU-08)."
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"codigo\": \"SIN_PERMISO\",\n  \"mensaje\": \"No pertenece al tribunal de este expediente\",\n  \"estado\": 403,\n  \"ruta\": \"/api/v1/evaluaciones\",\n  \"fecha\": \"2026-12-03T10:50:00-05:00\",\n  \"detalles\": []\n}"
+            },
+            {
+              "name": "404 No existe el recurso",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/evaluaciones/EVA-2026-031",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "evaluaciones",
+                    "EVA-2026-031"
+                  ]
+                },
+                "description": "Consultar una evaluación\n\nDevuelve una evaluación por su identificador (HU-08)."
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"codigo\": \"NO_ENCONTRADO\",\n  \"mensaje\": \"No existe el recurso solicitado\",\n  \"estado\": 404,\n  \"ruta\": \"/api/v1/evaluaciones/EVA-2026-999\",\n  \"fecha\": \"2026-12-03T10:50:00-05:00\",\n  \"detalles\": []\n}"
+            },
+            {
+              "name": "500 Error inesperado del servidor",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/evaluaciones/EVA-2026-031",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "evaluaciones",
+                    "EVA-2026-031"
+                  ]
+                },
+                "description": "Consultar una evaluación\n\nDevuelve una evaluación por su identificador (HU-08)."
+              },
+              "status": "Internal Server Error",
+              "code": 500,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"codigo\": \"ERROR_INTERNO\",\n  \"mensaje\": \"Ocurrió un error inesperado\",\n  \"estado\": 500,\n  \"ruta\": \"/api/v1/evaluaciones\",\n  \"fecha\": \"2026-12-03T10:50:00-05:00\",\n  \"detalles\": []\n}"
+            }
+          ]
+        },
+        {
+          "name": "PUT /api/v1/evaluaciones/{id}  (Corregir una evaluación)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"propuesta\": 5.6,\n  \"documento\": 2.7,\n  \"exposicion\": 0.9,\n  \"observaciones\": \"La metodología quedó justificada\",\n  \"motivo\": \"Error al escribir el puntaje de la propuesta\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/evaluaciones/EVA-2026-031",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "evaluaciones",
+                "EVA-2026-031"
+              ]
+            },
+            "description": "Corregir una evaluación\n\nReemplaza los puntajes y las observaciones. El cambio queda en la bitácora (HU-08). Si el acta ya existe, responde 409."
+          },
+          "response": [
+            {
+              "name": "200 Evaluación corregida",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"propuesta\": 5.6,\n  \"documento\": 2.7,\n  \"exposicion\": 0.9,\n  \"observaciones\": \"La metodología quedó justificada\",\n  \"motivo\": \"Error al escribir el puntaje de la propuesta\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/evaluaciones/EVA-2026-031",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "evaluaciones",
+                    "EVA-2026-031"
+                  ]
+                },
+                "description": "Corregir una evaluación\n\nReemplaza los puntajes y las observaciones. El cambio queda en la bitácora (HU-08). Si el acta ya existe, responde 409."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"id\": \"EVA-2026-031\",\n  \"solicitudId\": \"SOL-2026-014\",\n  \"docenteCorreo\": \"mparedes@uteq.edu.ec\",\n  \"propuesta\": 5.6,\n  \"documento\": 2.7,\n  \"exposicion\": 0.9,\n  \"total\": 9.2,\n  \"observaciones\": \"La metodología quedó justificada\",\n  \"fechaRegistro\": \"2026-12-03T10:40:00-05:00\",\n  \"fechaActualizacion\": \"2026-12-03T11:05:00-05:00\"\n}"
+            },
+            {
+              "name": "400 Algún dato falta o no es válido",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"propuesta\": 5.6,\n  \"documento\": 2.7,\n  \"exposicion\": 0.9,\n  \"observaciones\": \"La metodología quedó justificada\",\n  \"motivo\": \"Error al escribir el puntaje de la propuesta\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/evaluaciones/EVA-2026-031",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "evaluaciones",
+                    "EVA-2026-031"
+                  ]
+                },
+                "description": "Corregir una evaluación\n\nReemplaza los puntajes y las observaciones. El cambio queda en la bitácora (HU-08). Si el acta ya existe, responde 409."
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"codigo\": \"DATOS_INVALIDOS\",\n  \"mensaje\": \"Hay datos que no son válidos\",\n  \"estado\": 400,\n  \"ruta\": \"/api/v1/evaluaciones\",\n  \"fecha\": \"2026-12-03T10:50:00-05:00\",\n  \"detalles\": [\n    {\n      \"campo\": \"propuesta\",\n      \"problema\": \"debe estar entre 0 y 6\"\n    }\n  ]\n}"
+            },
+            {
+              "name": "401 Falta el JWT o no es válido",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"propuesta\": 5.6,\n  \"documento\": 2.7,\n  \"exposicion\": 0.9,\n  \"observaciones\": \"La metodología quedó justificada\",\n  \"motivo\": \"Error al escribir el puntaje de la propuesta\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/evaluaciones/EVA-2026-031",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "evaluaciones",
+                    "EVA-2026-031"
+                  ]
+                },
+                "description": "Corregir una evaluación\n\nReemplaza los puntajes y las observaciones. El cambio queda en la bitácora (HU-08). Si el acta ya existe, responde 409."
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"codigo\": \"NO_AUTENTICADO\",\n  \"mensaje\": \"Inicie sesión para continuar\",\n  \"estado\": 401,\n  \"ruta\": \"/api/v1/evaluaciones\",\n  \"fecha\": \"2026-12-03T10:50:00-05:00\",\n  \"detalles\": []\n}"
+            },
+            {
+              "name": "403 El usuario no puede hacer esta operación",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"propuesta\": 5.6,\n  \"documento\": 2.7,\n  \"exposicion\": 0.9,\n  \"observaciones\": \"La metodología quedó justificada\",\n  \"motivo\": \"Error al escribir el puntaje de la propuesta\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/evaluaciones/EVA-2026-031",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "evaluaciones",
+                    "EVA-2026-031"
+                  ]
+                },
+                "description": "Corregir una evaluación\n\nReemplaza los puntajes y las observaciones. El cambio queda en la bitácora (HU-08). Si el acta ya existe, responde 409."
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"codigo\": \"SIN_PERMISO\",\n  \"mensaje\": \"No pertenece al tribunal de este expediente\",\n  \"estado\": 403,\n  \"ruta\": \"/api/v1/evaluaciones\",\n  \"fecha\": \"2026-12-03T10:50:00-05:00\",\n  \"detalles\": []\n}"
+            },
+            {
+              "name": "404 No existe el recurso",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"propuesta\": 5.6,\n  \"documento\": 2.7,\n  \"exposicion\": 0.9,\n  \"observaciones\": \"La metodología quedó justificada\",\n  \"motivo\": \"Error al escribir el puntaje de la propuesta\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/evaluaciones/EVA-2026-031",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "evaluaciones",
+                    "EVA-2026-031"
+                  ]
+                },
+                "description": "Corregir una evaluación\n\nReemplaza los puntajes y las observaciones. El cambio queda en la bitácora (HU-08). Si el acta ya existe, responde 409."
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"codigo\": \"NO_ENCONTRADO\",\n  \"mensaje\": \"No existe el recurso solicitado\",\n  \"estado\": 404,\n  \"ruta\": \"/api/v1/evaluaciones/EVA-2026-999\",\n  \"fecha\": \"2026-12-03T10:50:00-05:00\",\n  \"detalles\": []\n}"
+            },
+            {
+              "name": "409 El acta ya fue generada",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"propuesta\": 5.6,\n  \"documento\": 2.7,\n  \"exposicion\": 0.9,\n  \"observaciones\": \"La metodología quedó justificada\",\n  \"motivo\": \"Error al escribir el puntaje de la propuesta\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/evaluaciones/EVA-2026-031",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "evaluaciones",
+                    "EVA-2026-031"
+                  ]
+                },
+                "description": "Corregir una evaluación\n\nReemplaza los puntajes y las observaciones. El cambio queda en la bitácora (HU-08). Si el acta ya existe, responde 409."
+              },
+              "status": "Conflict",
+              "code": 409,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"codigo\": \"ACTA_YA_GENERADA\",\n  \"mensaje\": \"No se puede corregir la evaluación porque el acta ya existe\",\n  \"estado\": 409,\n  \"ruta\": \"/api/v1/evaluaciones/EVA-2026-031\",\n  \"fecha\": \"2026-12-03T12:30:00-05:00\",\n  \"detalles\": []\n}"
+            },
+            {
+              "name": "500 Error inesperado del servidor",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"propuesta\": 5.6,\n  \"documento\": 2.7,\n  \"exposicion\": 0.9,\n  \"observaciones\": \"La metodología quedó justificada\",\n  \"motivo\": \"Error al escribir el puntaje de la propuesta\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/evaluaciones/EVA-2026-031",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "evaluaciones",
+                    "EVA-2026-031"
+                  ]
+                },
+                "description": "Corregir una evaluación\n\nReemplaza los puntajes y las observaciones. El cambio queda en la bitácora (HU-08). Si el acta ya existe, responde 409."
+              },
+              "status": "Internal Server Error",
+              "code": 500,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"codigo\": \"ERROR_INTERNO\",\n  \"mensaje\": \"Ocurrió un error inesperado\",\n  \"estado\": 500,\n  \"ruta\": \"/api/v1/evaluaciones\",\n  \"fecha\": \"2026-12-03T10:50:00-05:00\",\n  \"detalles\": []\n}"
+            }
+          ]
+        }
+      ],
+      "description": "Calificaciones de cada miembro del tribunal"
+    },
+    {
+      "name": "Actas",
+      "item": [
+        {
+          "name": "POST /api/v1/actas  (Generar el acta)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"solicitudId\": \"SOL-2026-014\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/actas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "actas"
+              ]
+            },
+            "description": "Generar el acta\n\nEl coordinador genera el acta con las tres evaluaciones vigentes (HU-09). Si falta alguna, responde 409."
+          },
+          "response": [
+            {
+              "name": "201 Acta generada",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"solicitudId\": \"SOL-2026-014\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/actas",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "actas"
+                  ]
+                },
+                "description": "Generar el acta\n\nEl coordinador genera el acta con las tres evaluaciones vigentes (HU-09). Si falta alguna, responde 409."
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"id\": \"ACT-2026-009\",\n  \"solicitudId\": \"SOL-2026-014\",\n  \"estudiante\": \"Ana Lucía Vera Mora\",\n  \"calificaciones\": [\n    {\n      \"docenteCorreo\": \"mparedes@uteq.edu.ec\",\n      \"rol\": \"PRESIDENTE\",\n      \"total\": 9.1\n    },\n    {\n      \"docenteCorreo\": \"jsalazar@uteq.edu.ec\",\n      \"rol\": \"MIEMBRO\",\n      \"total\": 8.3\n    },\n    {\n      \"docenteCorreo\": \"rvillacis@uteq.edu.ec\",\n      \"rol\": \"MIEMBRO\",\n      \"total\": 8.7\n    }\n  ],\n  \"promedioTribunal\": 8.7,\n  \"estado\": \"PENDIENTE_FIRMAS\",\n  \"fecha\": \"2026-12-03\",\n  \"firmas\": []\n}"
+            },
+            {
+              "name": "400 Algún dato falta o no es válido",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"solicitudId\": \"SOL-2026-014\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/actas",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "actas"
+                  ]
+                },
+                "description": "Generar el acta\n\nEl coordinador genera el acta con las tres evaluaciones vigentes (HU-09). Si falta alguna, responde 409."
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"codigo\": \"DATOS_INVALIDOS\",\n  \"mensaje\": \"Hay datos que no son válidos\",\n  \"estado\": 400,\n  \"ruta\": \"/api/v1/evaluaciones\",\n  \"fecha\": \"2026-12-03T10:50:00-05:00\",\n  \"detalles\": [\n    {\n      \"campo\": \"propuesta\",\n      \"problema\": \"debe estar entre 0 y 6\"\n    }\n  ]\n}"
+            },
+            {
+              "name": "401 Falta el JWT o no es válido",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"solicitudId\": \"SOL-2026-014\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/actas",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "actas"
+                  ]
+                },
+                "description": "Generar el acta\n\nEl coordinador genera el acta con las tres evaluaciones vigentes (HU-09). Si falta alguna, responde 409."
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"codigo\": \"NO_AUTENTICADO\",\n  \"mensaje\": \"Inicie sesión para continuar\",\n  \"estado\": 401,\n  \"ruta\": \"/api/v1/evaluaciones\",\n  \"fecha\": \"2026-12-03T10:50:00-05:00\",\n  \"detalles\": []\n}"
+            },
+            {
+              "name": "403 El usuario no puede hacer esta operación",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"solicitudId\": \"SOL-2026-014\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/actas",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "actas"
+                  ]
+                },
+                "description": "Generar el acta\n\nEl coordinador genera el acta con las tres evaluaciones vigentes (HU-09). Si falta alguna, responde 409."
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"codigo\": \"SIN_PERMISO\",\n  \"mensaje\": \"No pertenece al tribunal de este expediente\",\n  \"estado\": 403,\n  \"ruta\": \"/api/v1/evaluaciones\",\n  \"fecha\": \"2026-12-03T10:50:00-05:00\",\n  \"detalles\": []\n}"
+            },
+            {
+              "name": "404 No existe el recurso",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"solicitudId\": \"SOL-2026-014\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/actas",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "actas"
+                  ]
+                },
+                "description": "Generar el acta\n\nEl coordinador genera el acta con las tres evaluaciones vigentes (HU-09). Si falta alguna, responde 409."
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"codigo\": \"NO_ENCONTRADO\",\n  \"mensaje\": \"No existe el recurso solicitado\",\n  \"estado\": 404,\n  \"ruta\": \"/api/v1/evaluaciones/EVA-2026-999\",\n  \"fecha\": \"2026-12-03T10:50:00-05:00\",\n  \"detalles\": []\n}"
+            },
+            {
+              "name": "409 Faltan evaluaciones o el acta ya existe",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"solicitudId\": \"SOL-2026-014\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/actas",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "actas"
+                  ]
+                },
+                "description": "Generar el acta\n\nEl coordinador genera el acta con las tres evaluaciones vigentes (HU-09). Si falta alguna, responde 409."
+              },
+              "status": "Conflict",
+              "code": 409,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"codigo\": \"EVALUACIONES_INCOMPLETAS\",\n  \"mensaje\": \"Faltan evaluaciones del tribunal, hay 2 de 3\",\n  \"estado\": 409,\n  \"ruta\": \"/api/v1/actas\",\n  \"fecha\": \"2026-12-03T12:00:00-05:00\",\n  \"detalles\": []\n}"
+            },
+            {
+              "name": "500 Error inesperado del servidor",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"solicitudId\": \"SOL-2026-014\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/actas",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "actas"
+                  ]
+                },
+                "description": "Generar el acta\n\nEl coordinador genera el acta con las tres evaluaciones vigentes (HU-09). Si falta alguna, responde 409."
+              },
+              "status": "Internal Server Error",
+              "code": 500,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"codigo\": \"ERROR_INTERNO\",\n  \"mensaje\": \"Ocurrió un error inesperado\",\n  \"estado\": 500,\n  \"ruta\": \"/api/v1/evaluaciones\",\n  \"fecha\": \"2026-12-03T10:50:00-05:00\",\n  \"detalles\": []\n}"
+            }
+          ]
+        },
+        {
+          "name": "GET /api/v1/actas/{id}  (Consultar un acta)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/actas/ACT-2026-009",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "actas",
+                "ACT-2026-009"
+              ]
+            },
+            "description": "Consultar un acta\n\nDevuelve el acta y sus firmas por su identificador (HU-09)."
+          },
+          "response": [
+            {
+              "name": "200 El acta",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/actas/ACT-2026-009",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "actas",
+                    "ACT-2026-009"
+                  ]
+                },
+                "description": "Consultar un acta\n\nDevuelve el acta y sus firmas por su identificador (HU-09)."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"id\": \"ACT-2026-009\",\n  \"solicitudId\": \"SOL-2026-014\",\n  \"estudiante\": \"Ana Lucía Vera Mora\",\n  \"calificaciones\": [\n    {\n      \"docenteCorreo\": \"mparedes@uteq.edu.ec\",\n      \"rol\": \"PRESIDENTE\",\n      \"total\": 9.1\n    },\n    {\n      \"docenteCorreo\": \"jsalazar@uteq.edu.ec\",\n      \"rol\": \"MIEMBRO\",\n      \"total\": 8.3\n    },\n    {\n      \"docenteCorreo\": \"rvillacis@uteq.edu.ec\",\n      \"rol\": \"MIEMBRO\",\n      \"total\": 8.7\n    }\n  ],\n  \"promedioTribunal\": 8.7,\n  \"estado\": \"PENDIENTE_FIRMAS\",\n  \"fecha\": \"2026-12-03\",\n  \"firmas\": []\n}"
+            },
+            {
+              "name": "400 Algún dato falta o no es válido",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/actas/ACT-2026-009",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "actas",
+                    "ACT-2026-009"
+                  ]
+                },
+                "description": "Consultar un acta\n\nDevuelve el acta y sus firmas por su identificador (HU-09)."
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"codigo\": \"DATOS_INVALIDOS\",\n  \"mensaje\": \"Hay datos que no son válidos\",\n  \"estado\": 400,\n  \"ruta\": \"/api/v1/evaluaciones\",\n  \"fecha\": \"2026-12-03T10:50:00-05:00\",\n  \"detalles\": [\n    {\n      \"campo\": \"propuesta\",\n      \"problema\": \"debe estar entre 0 y 6\"\n    }\n  ]\n}"
+            },
+            {
+              "name": "401 Falta el JWT o no es válido",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/actas/ACT-2026-009",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "actas",
+                    "ACT-2026-009"
+                  ]
+                },
+                "description": "Consultar un acta\n\nDevuelve el acta y sus firmas por su identificador (HU-09)."
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"codigo\": \"NO_AUTENTICADO\",\n  \"mensaje\": \"Inicie sesión para continuar\",\n  \"estado\": 401,\n  \"ruta\": \"/api/v1/evaluaciones\",\n  \"fecha\": \"2026-12-03T10:50:00-05:00\",\n  \"detalles\": []\n}"
+            },
+            {
+              "name": "403 El usuario no puede hacer esta operación",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/actas/ACT-2026-009",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "actas",
+                    "ACT-2026-009"
+                  ]
+                },
+                "description": "Consultar un acta\n\nDevuelve el acta y sus firmas por su identificador (HU-09)."
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"codigo\": \"SIN_PERMISO\",\n  \"mensaje\": \"No pertenece al tribunal de este expediente\",\n  \"estado\": 403,\n  \"ruta\": \"/api/v1/evaluaciones\",\n  \"fecha\": \"2026-12-03T10:50:00-05:00\",\n  \"detalles\": []\n}"
+            },
+            {
+              "name": "404 No existe el recurso",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/actas/ACT-2026-009",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "actas",
+                    "ACT-2026-009"
+                  ]
+                },
+                "description": "Consultar un acta\n\nDevuelve el acta y sus firmas por su identificador (HU-09)."
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"codigo\": \"NO_ENCONTRADO\",\n  \"mensaje\": \"No existe el recurso solicitado\",\n  \"estado\": 404,\n  \"ruta\": \"/api/v1/evaluaciones/EVA-2026-999\",\n  \"fecha\": \"2026-12-03T10:50:00-05:00\",\n  \"detalles\": []\n}"
+            },
+            {
+              "name": "500 Error inesperado del servidor",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/actas/ACT-2026-009",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "actas",
+                    "ACT-2026-009"
+                  ]
+                },
+                "description": "Consultar un acta\n\nDevuelve el acta y sus firmas por su identificador (HU-09)."
+              },
+              "status": "Internal Server Error",
+              "code": 500,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"codigo\": \"ERROR_INTERNO\",\n  \"mensaje\": \"Ocurrió un error inesperado\",\n  \"estado\": 500,\n  \"ruta\": \"/api/v1/evaluaciones\",\n  \"fecha\": \"2026-12-03T10:50:00-05:00\",\n  \"detalles\": []\n}"
+            }
+          ]
+        }
+      ],
+      "description": "Acta de la predefensa y sus firmas"
+    }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  }
+}
